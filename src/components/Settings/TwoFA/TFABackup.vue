@@ -147,6 +147,8 @@ const localLoading = ref(false)
 const showTooltip = ref(false)
 const tooltipTimeout = ref(0)
 
+const { copy, isSupported } = useClipboard()
+
 function backupCodes (): string {
 	if (!backupArray.value) return ''
 	let output = `Meal Pedant Two-Factor backup tokens\nStore these somewhere secure\n`
@@ -161,8 +163,9 @@ function close (): void {
 }
 
 // Copy the 2fa codes, create multi-line string with description as first line
-function copyCodes (): void {
-	useClipboard().copy(backupCodes())
+async function copyCodes (): Promise<void> {
+	if (!isSupported.value) return
+	await copy(backupCodes())
 	showTooltip.value = true
 	tooltipTimeout.value = window.setTimeout(() => {
 		showTooltip.value = false

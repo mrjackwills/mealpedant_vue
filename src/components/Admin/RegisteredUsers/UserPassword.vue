@@ -74,8 +74,10 @@ import { env } from '@/vanillaTS/env'
 
 const withEmail = ref(false)
 
-function copyString (): void {
-	useClipboard().copy(`${env.domain_www}/user/reset/${props.resetString}`)
+const { copy } = useClipboard()
+
+async function copyString (): Promise<void> {
+	await copy(`${env.domain_www}/user/reset/${props.resetString}`)
 }
 
 async function force (): PV {
