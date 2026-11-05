@@ -119,6 +119,7 @@ async function downloadOriginalFromStatic (): Promise<void> {
 		document.body.append(link)
 		link.click()
 		link.remove()
+		window.URL.revokeObjectURL(url)
 	}
 }
 
