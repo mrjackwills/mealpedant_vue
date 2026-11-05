@@ -122,9 +122,6 @@ const termMatchCacheMax = 50
 // Cache of search term -> matched category/description ids, cleared whenever the meal data changes
 const termMatchCache = new Map<string, { categories: Set<number>, descriptions: Set<number> }>()
 
-// Whether date_meals is confirmed sorted ascending by date, recorded when the data loads
-let dateMealsSorted = false
-
 type SearchHistory = Map<string, MealHistoryValue>
 
 export const mealModule = defineStore(ModuleName.Meal, {
@@ -266,10 +263,6 @@ export const mealModule = defineStore(ModuleName.Meal, {
 						this.normalise_string(value),
 					]),
 				)
-
-				// Detect whether the meals arrived sorted ascending by date, so searches can skip out-of-range slices.
-				// every() short-circuits on the first out-of-order pair, like the old break
-				dateMealsSorted = meals.date_meals.every((meal, i, arr) => i === 0 || arr[i - 1].date <= meal.date)
 
 				// The underlying data changed, so cached term matches & filter results are stale
 				termMatchCache.clear()
@@ -504,34 +497,12 @@ export const mealModule = defineStore(ModuleName.Meal, {
 			}
 
 			/*
-			 * Walk only the meals within the date range. When the data is sorted ascending
-			 * we binary-search straight to the start of the range and stop at its end.
+			 * Walk every meal and process only the ones inside the date range.
+			 * The scan does not depend on the order of date_meals. The API returns newest first.
 			 */
-			if (dateMealsSorted) {
-				// Find the first index whose date is >= start_date (standard lower-bound search)
-				let low = 0
-				let high = this.date_meals.length
-				while (low < high) {
-					const mid = Math.floor((low + high) / 2)
-					if (this.date_meals[mid].date < search_by.start_date) {
-						low = mid + 1
-					} else {
-						high = mid
-					}
-				}
-				// Iterate from there, stopping at the first meal past end_date (all later ones are even newer)
-				for (const meal of this.date_meals.slice(low)) {
-					if (meal.date > search_by.end_date) {
-						break
-					}
+			for (const meal of this.date_meals) {
+				if (meal.date >= search_by.start_date && meal.date <= search_by.end_date) {
 					process_meal(meal)
-				}
-			} else {
-				// Unsorted data: fall back to scanning everything, only processing meals inside the range
-				for (const meal of this.date_meals) {
-					if (meal.date >= search_by.start_date && meal.date <= search_by.end_date) {
-						process_meal(meal)
-					}
 				}
 			}
 
