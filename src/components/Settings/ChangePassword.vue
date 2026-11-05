@@ -150,7 +150,7 @@ const loading = computed({
 const textFields = computed((): Array<TChangePassword> => {
 	return [
 		{
-			autocomplete: 'new-password',
+			autocomplete: 'current-password',
 			icon: mdiLockOpenOutline,
 			label: 'current password',
 			model: 'current_password' as const,
