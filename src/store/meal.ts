@@ -106,6 +106,12 @@ const num_to_bool = (x: number): boolean => x === 1
 // Convert a boolean into the compressed 1/0 flag
 const bool_to_num = (x: boolean): number => x ? 1 : 0
 
+// Convert text to UTF-8 before base64, so that btoa() accepts every character
+const encode_filter = (x: string): string => btoa(Array.from(new TextEncoder().encode(x), i => String.fromCodePoint(i)).join(''))
+
+// Convert a base64 filter value back to text from UTF-8
+const decode_filter = (x: string): string => new TextDecoder().decode(Uint8Array.from(atob(x), i => i.codePointAt(0) ?? 0))
+
 // Holds the pending debounced filter query-param update
 let filterQueryTimeout: ReturnType<typeof setTimeout> | undefined
 
@@ -361,7 +367,7 @@ export const mealModule = defineStore(ModuleName.Meal, {
 		// Attempt to convert a base64 param to a search_by, and then run the search
 		param_to_search (x: string) {
 			try {
-				this.search_by = this.uncompress_search_by(JSON.parse(atob(x)))
+				this.search_by = this.uncompress_search_by(JSON.parse(decode_filter(x)))
 				this.filter_by_search_by()
 			} catch {
 				snackError({ message: 'Invalid URL search params' })
@@ -394,7 +400,7 @@ export const mealModule = defineStore(ModuleName.Meal, {
 			}
 
 			// Record the shareable, compressed base64 form of the criteria, ignoring entries identical to the defaults
-			this.filter_b64 = btoa(JSON.stringify(this.compress_search_by(search_by)))
+			this.filter_b64 = encode_filter(JSON.stringify(this.compress_search_by(search_by)))
 
 			const cachedResult = this.search_history.get(searchKey)
 			if (cachedResult) {
