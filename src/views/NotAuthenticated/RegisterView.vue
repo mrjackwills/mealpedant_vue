@@ -144,7 +144,7 @@ onMounted(() => {
 
 const router = useRouter()
 
-// On cancel button press, either go to base page, or meal page, depedning if meal page has already been visited
+// On cancel button press, either go to base page, or meal page, depending if meal page has already been visited
 async function cancel (): PV {
 	await (mealModule().meals_length > 0 ? router.push(FrontEndRoutes.MEALS) : router.push(FrontEndRoutes.BASE))
 }

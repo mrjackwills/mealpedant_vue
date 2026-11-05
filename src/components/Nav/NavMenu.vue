@@ -129,7 +129,7 @@
 							v-if='mini &&!mobile'
 							activator='parent'
 							location='end'
-							text='maxmize'
+							text='maximize'
 						/>
 					</template>
 

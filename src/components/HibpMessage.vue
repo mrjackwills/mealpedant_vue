@@ -2,7 +2,7 @@
 	<div class='text-center text-error font-weight-medium ' :class='pSize'>
 		<span class='text-uppercase'>This password is unsafe</span>
 		<br>It appears in a database of leaked passwords. Try using a password which is a complex combination of
-		letters, numbers, and symbols, and ideally utilise password manager.
+		letters, numbers, and symbols, and ideally utilise a password manager.
 		<br>
 
 		<a
@@ -11,7 +11,7 @@
 			rel='noopener noreferrer'
 			target='_blank'
 		>
-			(password checking powered by hipb
+			(password checking powered by HIBP
 			<v-icon :icon='mdiOpenInNew' size='x-small' />)
 		</a>
 	</div>
