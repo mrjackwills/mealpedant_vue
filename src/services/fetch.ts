@@ -372,7 +372,7 @@ class Admin {
 	}
 
 	@wrap
-	@isAuthenticated
+	@isAdmin
 	async cache_delete (): types.PV {
 		await baseFetch.delete(`${this.#url}/cache`)
 	}
