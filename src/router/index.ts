@@ -34,13 +34,26 @@ async function adminBefore (_to: RouteLocationNormalized, _from: RouteLocationNo
 	return isAuthenticated ? undefined : FrontEndRoutes.BASE
 }
 
+// Check that a value is a real calendar date in yyyy-mm-dd form
+function isValidDate (input: string): boolean {
+	const matched = /^([12]\d{3})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.exec(input)
+	if (!matched) {
+		return false
+	}
+	const [, year, month, day] = matched
+	const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)))
+	const validYear = date.getUTCFullYear() === Number(year)
+	const validMonth = date.getUTCMonth() === Number(month) - 1
+	const validDay = date.getUTCDate() === Number(day)
+	return validYear && validMonth && validDay
+}
+
 async function adminEditMeal (to: RouteLocationNormalized, _from: RouteLocationNormalized): Promise<undefined | string> {
 	try {
-		const dateRegex = /[12]\d{3}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])/
 		if (to.query.date && to.query.person) {
 			const person = to.query.person.toString()
 			if (isPerson(person)) {
-				const dateValid = dateRegex.test(to.query.date.toString())
+				const dateValid = isValidDate(to.query.date.toString())
 				if (dateValid) {
 					adminModule().set_date(to.query.date.toString())
 					adminModule().set_person(person)
@@ -53,7 +66,7 @@ async function adminEditMeal (to: RouteLocationNormalized, _from: RouteLocationN
 			}
 		} else {
 			const personValid = adminModule().person === TPerson.JACK || adminModule().person === TPerson.DAVE
-			const dateValid = dateRegex.test(adminModule().date)
+			const dateValid = isValidDate(adminModule().date)
 			return personValid && dateValid ? undefined : FrontEndRoutes.ERROR
 		}
 	} catch {
