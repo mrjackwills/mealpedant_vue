@@ -270,6 +270,13 @@ watch(isIntersecting, (i: boolean) => {
 	if (i) mountedTimeout()
 	else cancel()
 })
+
+// Stop a pending reset of a closed dialog, so that it cannot clear a new dialog
+watch(visible, (v: boolean) => {
+	if (!v) return
+	clearTimeout(dialogClearTimeout.value)
+	dialogClearTimeout.value = 0
+})
 </script>
 
 <style>
