@@ -46,6 +46,16 @@
 			</tr>
 		</template>
 
+		<template #colgroup='{ columns }'>
+			<colgroup>
+				<col
+					v-for='column in columns'
+					:key='`col-${column.key}`'
+					:style='{ width: column.width }'
+				>
+			</colgroup>
+		</template>
+
 		<template #[`item.date`]='{ item }'>
 			<v-row
 				v-intersect='(entries: boolean) => onIntersect(entries, item.date)'
@@ -302,6 +312,18 @@ td {
 
 .header_bg {
 	background-color: #212121;
+}
+
+#meal_table .v-table__wrapper {
+	scrollbar-gutter: stable;
+}
+
+#meal_table .v-table__wrapper > table {
+	table-layout: fixed;
+}
+
+#meal_table .v-table__wrapper > table > tbody > tr > td {
+	overflow-wrap: anywhere;
 }
 
 /* Headers for the data table, probably excessive selector */
