@@ -50,6 +50,9 @@ function uncompress_meals (input: c_MealInfo): MealInfo | undefined {
 					meal_category_id: i.j.c,
 				}
 
+				if (i.j.r) {
+					jack.restaurant = i.j.r
+				}
 				if (i.j.v) {
 					jack.vegetarian = i.j.v
 				}
@@ -125,6 +128,7 @@ export const mealModule = defineStore(ModuleName.Meal, {
 		date_meals: [] as Array<DateMeal>,
 		meal_descriptions: new Map() as MealDescriptionMap,
 		meal_description_normalized: new Map() as MealDescriptionMap,
+		meal_category_normalized: new Map() as MealCategoryMap,
 		meal_categories: new Map() as MealCategoryMap,
 		meal_types: ['restaurant', 'takeaway', 'vegetarian'] as Array<TMealVariant>,
 
@@ -243,7 +247,13 @@ export const mealModule = defineStore(ModuleName.Meal, {
 				this.date_meals = meals.date_meals
 				this.meal_descriptions = meals.meal_descriptions
 				this.meal_categories = meals.meal_categories
-				// Normalised copy (diacritics removed, uppercased) so term matching is case & diacritic insensitive
+				// Normalised copies (diacritics removed, uppercased) so term matching is case & diacritic insensitive
+				this.meal_category_normalized = new Map<number, string>(
+					[...meals.meal_categories.entries()].map(([key, value]) => [
+						key,
+						this.normalise_string(value),
+					]),
+				)
 				this.meal_description_normalized = new Map<number, string>(
 					[...meals.meal_descriptions.entries()].map(([key, value]) => [
 						key,
@@ -414,7 +424,7 @@ export const mealModule = defineStore(ModuleName.Meal, {
 					const categories = new Set<number>()
 					const descriptions = new Set<number>()
 					// Brute-force scan for matching names — done once per new term, then cached
-					for (const [id, name] of this.meal_categories) {
+					for (const [id, name] of this.meal_category_normalized) {
 						if (name.includes(searchTerm)) {
 							categories.add(id)
 						}
@@ -467,14 +477,14 @@ export const mealModule = defineStore(ModuleName.Meal, {
 					if (search_by.only_photos && !mealPerson.photo) {
 						continue // photos-only filter rejects meals without a photo
 					}
-					if (!search_by.include_takeaway && mealPerson.takeaway) {
-						continue // takeaway meals are excluded
+					if (!search_by.include_takeaway && !mealPerson.takeaway) {
+						continue // only takeaway meals are included
 					}
-					if (!search_by.include_vegetarian && mealPerson.vegetarian) {
-						continue // vegetarian meals are excluded
+					if (!search_by.include_vegetarian && !mealPerson.vegetarian) {
+						continue // only vegetarian meals are included
 					}
-					if (!search_by.include_restaurant && mealPerson.restaurant) {
-						continue // restaurant meals are excluded
+					if (!search_by.include_restaurant && !mealPerson.restaurant) {
+						continue // only restaurant meals are included
 					}
 					if (search_by.category_id && mealPerson.meal_category_id !== search_by.category_id) {
 						continue // different category than the one selected
