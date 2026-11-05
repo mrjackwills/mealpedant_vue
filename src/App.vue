@@ -17,7 +17,6 @@
 <script setup lang='ts'>
 import { useMediaQuery, useSwipe } from '@vueuse/core'
 import { useHead } from '@vueuse/head'
-import { registerSW } from 'virtual:pwa-register'
 import { useRegisterSW } from 'virtual:pwa-register/vue'
 import { useRoute } from 'vue-router'
 import { useDisplay } from 'vuetify'
@@ -25,7 +24,7 @@ import { fetch_incognito } from '@/services/fetch'
 import { snackSuccess } from '@/services/snack'
 
 const { smAndDown } = useDisplay()
-const { updateServiceWorker } = useRegisterSW()
+const { needRefresh, updateServiceWorker } = useRegisterSW()
 
 const description = computed(() => browserModule().description)
 const drawStore = drawerModule()
@@ -39,22 +38,9 @@ const authenticated = computed(() => userModule().authenticated)
 
 const { isSwiping, direction } = useSwipe(swipe)
 
-function check_pwa_status (): void {
-	if ('serviceWorker' in navigator) {
-		registerSW({
-			onNeedRefresh () {
-				appUpdate()
-			},
-		})
-	}
-}
-const service_interval = ref(0)
-
 onBeforeMount(async () => {
-	check_pwa_status()
 	await fetch_incognito.online_get()
 	init.value = true
-	service_interval.value = setInterval(check_pwa_status, 1000 * 60 * 20)
 	browserModule().set_pwa(useMediaQuery('(display-mode: standalone)').value)
 })
 
@@ -63,6 +49,11 @@ watch(isSwiping, (i: boolean) => {
 		if (direction.value === 'right') drawStore.set_open(false)
 		else if (direction.value === 'left') drawStore.set_open(true)
 	}
+})
+
+// Show one update prompt when the service worker finds a new build
+watch(needRefresh, (refresh: boolean) => {
+	if (refresh) appUpdate()
 })
 
 useHead({
