@@ -258,22 +258,30 @@ const filteredDays = computed(() => mealStore.filtered_date_meals.length)
 
 const authenticated = computed(() => userModule().authenticated)
 const headers = computed(() => {
+	// widths here need to be calculated based on mobile or not
+	const date_width = mdAndDown.value ? '20' : '10'
+
+	// If both people are visible, split the remaining space (40 / 40).
+	// If only one person is visible, give them the bulk of the width (90).
+	const dave_width = show_jack.value ? '40' : '90'
+	const jack_width = show_dave.value ? '40' : '90'
+
 	const headers = [{
 		align: 'start' as const,
 		class: '',
 		sortable: true,
 		title: 'Date',
 		key: 'date',
-		width: '10%',
+		width: `${date_width}%`,
 	}]
+
 	if (show_dave.value) headers.push({
 		align: 'start' as const,
 		class: 'dave-header',
 		sortable: false,
 		title: TPerson.DAVE,
 		key: TPerson.DAVE,
-		width: show_jack.value ? '45%' : '90%',
-
+		width: `${dave_width}%`,
 	})
 
 	if (show_jack.value) headers.push({
@@ -282,8 +290,9 @@ const headers = computed(() => {
 		sortable: false,
 		title: TPerson.JACK,
 		key: TPerson.JACK,
-		width: show_dave.value ? '45%' : '90%',
+		width: `${jack_width}%`,
 	})
+
 	return headers
 })
 
