@@ -195,7 +195,7 @@ async function signin (): PV {
 	localLoading.value = true
 	loading.value = true
 	const authObject = {
-		email: user.value.email.toLowerCase(),
+		email: user.value.email.trim().toLowerCase(),
 		password: user.value.password,
 		token: user.value.token ? user.value.token.replace(/\s/g, '') : undefined,
 		remember: user.value.remember,
