@@ -3,7 +3,7 @@
 		class='ma-0 pa-0 justify-start'
 		:class='computedFont'
 		cols='12'
-		@mouseover='loadPhoto'
+		@mouseenter='loadPhoto'
 	>
 		<router-link v-if='admin' :class='[categoryColor, { "cl": admin }]' :to='editHref'> {{ formatCategoryName(category) }}</router-link>
 		<span v-else :class='categoryColor'>{{ formatCategoryName(category) }}</span>
