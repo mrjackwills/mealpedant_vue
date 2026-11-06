@@ -48,7 +48,7 @@
 import { mdiGithub } from '@mdi/js'
 import { env } from '@/vanillaTS/env'
 
-onBeforeMount(() => {
+onBeforeUnmount(() => {
 	clearTimeout(buildTimeout.value)
 })
 
