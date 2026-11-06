@@ -54,7 +54,6 @@
 		<template v-if='!online' #extension>
 			<v-row
 				class='ma-0 pa-0 justify-end'
-				:class='alert_class'
 				density='compact'
 			>
 				<v-col class='ma-0 pa-0' cols='12'>
@@ -81,10 +80,6 @@ import { FrontEndRoutes } from '@/types/const_routes'
 import { registerLinks } from '@/vanillaTS/globalConst'
 
 const { smAndDown } = useDisplay()
-
-const alert_class = computed((): string => {
-	return smAndDown.value ? 'alert-bottom' : 'alert-top'
-})
 
 const mobile = computed((): boolean => {
 	return smAndDown.value
