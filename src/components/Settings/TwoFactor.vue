@@ -26,16 +26,6 @@ const { mdAndDown, mdAndUp } = useDisplay()
 
 const twoFAStore = twoFAModule()
 
-onBeforeMount(async () => {
-	const promiseList = [
-		twoFAStore.set_secret(undefined),
-		twoFAStore.set_setupProcessStarted(false),
-		twoFAStore.set_backupProcess(false),
-	]
-	await Promise.all(promiseList)
-	if (setupProcessStarted.value) await fetch_authenticatedUser.setupTwoFA_delete()
-})
-
 const active = computed(() => twoFAStore.active)
 const backupText = computed(() => backup_count.value > 0 ? `Backups enabled - ${backup_count.value} remaining` : 'Backup tokens not enabled')
 const backup_count = computed(() => twoFAStore.backup_count)
@@ -49,7 +39,6 @@ const loading = computed({
 		loadingModule().set_loading(b)
 	},
 })
-const setupProcessStarted = computed(() => twoFAStore.setupProcessStarted)
 
 // @param {Object} AuthObject - {password: string, token?:string, twoFABackup?:boolean}
 async function removeTwoFAFunction (authObject: TAuthObject): PV {
