@@ -65,7 +65,7 @@ const showEndDate = ref(false)
 
 watch(startModel, (i: u<Date>) => {
 	if (i) {
-		startDate.value = convert_date(String(i))
+		startDate.value = convert_date(i)
 		if (endModel.value && i < endModel.value) {
 			mealStore.set_search_by_start_date(startDate.value)
 			showStartDate.value = false
@@ -78,7 +78,7 @@ watch(startModel, (i: u<Date>) => {
 watch(endModel, (i: u<Date>) => {
 	if (i) {
 		if (startModel.value && i > startModel.value) {
-			endDate.value = convert_date(String(i))
+			endDate.value = convert_date(i)
 			mealStore.set_search_by_end_date(endDate.value)
 			showEndDate.value = false
 		} else snackError({ message: 'Invalid end date' })

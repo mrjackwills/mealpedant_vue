@@ -444,7 +444,7 @@ const imageUrl = ref('')
 const original_date = ref('')
 const editMeal = ref(false)
 const showDate = ref(false)
-const mealDate = ref(undefined as u<string>)
+const mealDate = ref(undefined as u<Date>)
 
 const descriptionError = ref(false)
 watch(meal, (i: TMealDatePerson) => {
@@ -452,9 +452,9 @@ watch(meal, (i: TMealDatePerson) => {
 	i.description = i.description.trimStart()
 }, { deep: true })
 
-watch(mealDate, (i: u<string>) => {
+watch(mealDate, (i: u<Date>) => {
 	if (i) {
-		meal.value.date = convert_date(String(i))
+		meal.value.date = convert_date(i)
 		showDate.value = false
 	}
 })
