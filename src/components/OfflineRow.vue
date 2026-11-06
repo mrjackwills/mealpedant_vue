@@ -28,7 +28,6 @@
 <script setup lang='ts'>
 import { mdiWifiStrengthAlertOutline } from '@mdi/js'
 import { fetch_adminMeal, fetch_incognito } from '@/services/fetch'
-import { snackError } from '@/services/snack'
 
 onBeforeUnmount(() => {
 	clearInterval(goOnlineInterval.value)
@@ -57,9 +56,6 @@ async function goOnline (): Promise<void> {
 			await mealStorage.seed_meal_pinia()
 			if (userModule().admin) await fetch_adminMeal.missing_get()
 		}
-	} catch (error) {
-		const message = error instanceof Error ? error.message : 'ERROR'
-		snackError({ message })
 	} finally {
 		loading.value = false
 	}
