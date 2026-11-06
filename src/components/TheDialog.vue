@@ -113,6 +113,7 @@
 <script setup lang='ts'>
 import { mdiCellphoneInformation, mdiCheck, mdiClose, mdiEye, mdiEyeOff, mdiLock } from '@mdi/js'
 import { useDisplay } from 'vuetify'
+import { PASSWORD_MIN_LENGTH } from '@/vanillaTS/globalConst'
 import { zeroPad } from '@/vanillaTS/helpers'
 const { mdAndUp, smAndDown } = useDisplay()
 
@@ -127,7 +128,7 @@ const disabled = computed(() => loading.value
   || (passwordRequired.value && !user.value.password)
   || (passwordRequired.value && twoFA_always_required.value && !user.value.token)
   || (twoFA_always_required.value && passwordRequired.value && tokenLength.value < 6)
-  || (passwordRequired.value && passwordLength.value < 10)
+  || (passwordRequired.value && passwordLength.value < PASSWORD_MIN_LENGTH)
 	? true
 	: false)
 

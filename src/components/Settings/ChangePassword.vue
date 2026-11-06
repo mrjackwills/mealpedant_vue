@@ -120,6 +120,7 @@ import { minLength, required } from '@vuelidate/validators'
 import { useDisplay } from 'vuetify'
 import { fetch_authenticatedUser } from '@/services/fetch'
 import { snackSuccess } from '@/services/snack'
+import { PASSWORD_MIN_LENGTH } from '@/vanillaTS/globalConst'
 import { passwordCheck } from '@/vanillaTS/hibp'
 const { lgAndUp, mdAndUp, mdAndDown, smAndDown } = useDisplay()
 
@@ -270,11 +271,11 @@ async function submit (): PV {
 const rules = {
 	current_password: {
 		required,
-		minLen: minLength(12),
+		minLen: minLength(PASSWORD_MIN_LENGTH),
 	},
 	new_password: {
 		required,
-		minLen: minLength(12),
+		minLen: minLength(PASSWORD_MIN_LENGTH),
 	},
 }
 

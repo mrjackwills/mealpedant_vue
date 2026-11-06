@@ -77,6 +77,7 @@ import { email, minLength, required } from '@vuelidate/validators'
 import { fetch_incognito } from '@/services/fetch'
 import { snackSuccess } from '@/services/snack'
 import { FrontEndRoutes } from '@/types/const_routes'
+import { PASSWORD_MIN_LENGTH } from '@/vanillaTS/globalConst'
 import { passwordCheck } from '@/vanillaTS/hibp'
 
 const loading = computed({
@@ -204,7 +205,7 @@ const rules = {
 	invite: { required },
 	password: {
 		required,
-		minLen: minLength(12),
+		minLen: minLength(PASSWORD_MIN_LENGTH),
 	},
 }
 const v$ = useVuelidate(rules, user, { $externalResults: externalErrors })
