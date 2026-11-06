@@ -123,12 +123,16 @@ const confirmFunction = computed(() => dialogStore.confirmFunction)
 
 const confirmButton = computed(() => dialogStore.confirmButton ?? 'confirm')
 
+const formValid = computed(() => {
+	if (!passwordRequired.value) return true
+	if (!user.value.password || passwordLength.value < PASSWORD_MIN_LENGTH) return false
+	if (twoFA_always_required.value && (!user.value.token || tokenLength.value < 6)) return false
+	return true
+})
+
 const disabled = computed(() => loading.value
-  || timeout.value
-  || (passwordRequired.value && !user.value.password)
-  || (passwordRequired.value && twoFA_always_required.value && !user.value.token)
-  || (twoFA_always_required.value && passwordRequired.value && tokenLength.value < 6)
-  || (passwordRequired.value && passwordLength.value < PASSWORD_MIN_LENGTH)
+  || timeout.value > 0
+  || !formValid.value
 	? true
 	: false)
 
@@ -230,7 +234,7 @@ function clearTimeouts (): void {
 }
 
 async function click (): Promise<void> {
-	if ((passwordRequired.value && !user.value.password) || timeout.value > 0 || !confirmFunction.value) return
+	if (!formValid.value || timeout.value > 0 || !confirmFunction.value) return
 	passwordVisible.value = false
 	visible.value = false
 	const data = {
