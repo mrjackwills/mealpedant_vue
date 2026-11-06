@@ -153,6 +153,7 @@ async function deleteFile (fileName: string): PV {
 async function downloadFile (filename: string): PV {
 	const downloadLink = document.createElement('a')
 	downloadLink.setAttribute('href', `${env.domain_api}/admin/backup/${filename}`)
+	downloadLink.setAttribute('download', filename)
 	downloadLink.style.display = 'none'
 	document.body.append(downloadLink)
 	downloadLink.click()
