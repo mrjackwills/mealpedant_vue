@@ -247,8 +247,8 @@ watch(() => props.slotHeight, () => {
 // Calculate the table height based on inner window height, table location, and footer size
 function calc_table_height (): void {
 	const suffix = 1.45
-	const new_size = window.innerHeight - props.slotHeight - footer_height() * suffix - header_height() * suffix - infobar_height.value
-	if (new_size > size.value) mealViewModule().set_table_height(new_size)
+	const new_size = Math.max(window.innerHeight - props.slotHeight - footer_height() * suffix - header_height() * suffix - infobar_height.value, TABLE_HEIGHT_MIN)
+	if (new_size !== size.value) mealViewModule().set_table_height(new_size)
 }
 
 const computedDateFont = computed(() => mdAndDown.value ? 'smallesttext' : 'smalltext')
