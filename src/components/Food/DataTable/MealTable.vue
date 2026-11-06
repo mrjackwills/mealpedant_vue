@@ -258,11 +258,7 @@ const filteredDays = computed(() => mealStore.filtered_date_meals.length)
 
 const authenticated = computed(() => userModule().authenticated)
 const headers = computed(() => {
-	// widths here need to be calculated based on mobile or not
 	const date_width = mdAndDown.value ? '20' : '10'
-
-	// If both people are visible, split the remaining space (40 / 40).
-	// If only one person is visible, give them the bulk of the width (90).
 	const dave_width = show_jack.value ? '40' : '90'
 	const jack_width = show_dave.value ? '40' : '90'
 
