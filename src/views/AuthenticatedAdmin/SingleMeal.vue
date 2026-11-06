@@ -631,7 +631,9 @@ function previous (): void {
 	if (meal.value.date) {
 		const d = new Date(meal.value.date)
 		d.setDate(d.getDate() - 1)
-		meal.value.date = d.toISOString().slice(0, 10)
+		const newDate = d.toISOString().slice(0, 10)
+		if (newDate < genesisDateString()) return
+		meal.value.date = newDate
 	}
 }
 
