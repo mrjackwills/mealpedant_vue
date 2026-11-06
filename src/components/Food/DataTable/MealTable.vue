@@ -214,6 +214,7 @@ function scrollTableStart (): void {
 }
 
 function scrollTableEnd (): void {
+	if (tableData.value.length === 0) return
 	scroll_down_disabled.value = true
 	scroll_up_disabled.value = false
 	table.value.scrollToIndex(tableData.value.length - 1)
