@@ -193,13 +193,13 @@ watch(watcher_password, () => {
 	if (!v$.value.new_password.$invalid && !passwordCompromised.value) errorMessages.value.new_password = ''
 	else if (!v$.value.new_password.$dirty) return
 	else if (v$.value.new_password.required.$invalid) errorMessages.value.new_password = 'password required'
-	else if (v$.value.new_password.minLen.$invalid) errorMessages.value.new_password = '12 characters minimum'
+	else if (v$.value.new_password.minLen.$invalid) errorMessages.value.new_password = `${PASSWORD_MIN_LENGTH} characters minimum`
 })
 
 const rules = {
 	new_password: {
 		required,
-		minLen: minLength(12),
+		minLen: minLength(PASSWORD_MIN_LENGTH),
 	},
 }
 const v$ = useVuelidate(rules, user)
