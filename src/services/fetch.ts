@@ -473,6 +473,7 @@ class Admin {
 		return true
 	}
 
+	@wrap
 	async admin_get (): types.PV {
 		await baseFetch.get(`${this.#url}`)
 	}
