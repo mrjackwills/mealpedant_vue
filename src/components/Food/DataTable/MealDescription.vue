@@ -69,7 +69,7 @@ const { mdAndDown, smAndDown } = useDisplay()
 const admin = computed(() => userModule().admin)
 const category = computed(() => mealModule().get_category_by_id(props.mealCategoryId))
 const categoryColor = computed(() => props.person === TPerson.DAVE ? 'text-primary ' : 'text-secondary')
-const computedFont = computed(() => mdAndDown ? '' : 'text-body-large')
+const computedFont = computed(() => mdAndDown.value ? '' : 'text-body-large')
 const description = computed(() => mealModule().get_description_by_id(props.mealDescriptionId))
 const formatDescription = (description: string): string => `${description.slice(0, 1).toUpperCase()}${description.slice(1)}`
 const mealViewStore = mealViewModule()

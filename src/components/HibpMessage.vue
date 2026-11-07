@@ -22,5 +22,5 @@ import { mdiOpenInNew } from '@mdi/js'
 import { useDisplay } from 'vuetify'
 const { mdAndDown } = useDisplay()
 
-const pSize = computed(() => mdAndDown ? 'text-body-small' : 'text-body-medium')
+const pSize = computed(() => mdAndDown.value ? 'text-body-small' : 'text-body-medium')
 </script>

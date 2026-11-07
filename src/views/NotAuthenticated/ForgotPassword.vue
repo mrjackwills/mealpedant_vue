@@ -89,7 +89,7 @@ const emailErrors = computed((): Array<string> => {
 	return errors
 })
 
-const fontSize = computed(() => mdAndDown ? 'text-body-large' : 'text-headline-medium')
+const fontSize = computed(() => mdAndDown.value ? 'text-body-large' : 'text-headline-medium')
 
 const completed = ref(false)
 const user = ref({ email: '' })

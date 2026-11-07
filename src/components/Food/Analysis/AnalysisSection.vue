@@ -13,6 +13,6 @@
 <script setup lang='ts'>
 const authenticated = computed(() => userModule().authenticated)
 
-const totals_cols = computed(() => authenticated ? '6' : '3')
-const categories_cols = computed(() => authenticated ? '6' : '9')
+const totals_cols = computed(() => authenticated.value ? '6' : '3')
+const categories_cols = computed(() => authenticated.value ? '6' : '9')
 </script>
