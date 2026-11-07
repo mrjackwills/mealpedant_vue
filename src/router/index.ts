@@ -102,21 +102,20 @@ const adminRoutes: Array<RouteRecordRaw> = [
 	},
 ]
 
+async function authedBefore (_to: RouteLocationNormalized, _from: RouteLocationNormalized): Promise<undefined | string> {
+	await init_check()
+	const isAuthenticated = userModule().authenticated
+	return isAuthenticated ? undefined : FrontEndRoutes.BASE
+}
+
 const authedRoutes: Array<RouteRecordRaw> = [
 	{
 		path: FrontEndRoutes.SETTINGS,
 		name: FrontEndNames.SETTINGS,
 		component: () => import('@/views/Authenticated/SettingsView.vue'),
+		beforeEnter: [authedBefore],
 	},
 ]
-
-for (const route of authedRoutes) {
-	route.beforeEnter = async (_to, _from): Promise<undefined | string> => {
-		await init_check()
-		const isAuthenticated = userModule().authenticated
-		return isAuthenticated ? undefined : FrontEndRoutes.BASE
-	}
-}
 
 async function notAuthedBefore (_to: RouteLocationNormalized, _from: RouteLocationNormalized): Promise<undefined | string> {
 	await init_check()
