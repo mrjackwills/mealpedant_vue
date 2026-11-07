@@ -40,6 +40,30 @@ const pwaOptions: Partial<VitePWAOptions> = {
 	},
 }
 
+// This is annoying
+const stores = {
+	admin: ['adminModule'],
+	browser: ['browserModule'],
+	dialog: ['dialogModule'],
+	drawer: ['drawerModule'],
+	infobar: ['infobarModule'],
+	loading: ['loadingModule'],
+	meal: ['mealModule'],
+	mealStorage: ['mealStorage'],
+	mealView: ['mealViewModule', 'TABLE_HEIGHT_MIN'],
+	resetPassword: ['resetPasswordModule'],
+	snackbar: ['snackbarModule'],
+	twoFA: ['twoFAModule'],
+	user: ['userModule'],
+} as const
+
+const storeImports = Object.fromEntries(
+	Object.entries(stores).map(([store, names]) => [
+		`@/store/${store}`,
+		[...names],
+	]),
+)
+
 // https://vitejs.dev/config/
 export default defineConfig({
 	plugins: [
@@ -57,10 +81,10 @@ export default defineConfig({
 			imports: [
 				'vue',
 				'vue-router',
+				storeImports,
 			],
 			dts: 'src/auto-imports.d.ts',
 			eslintrc: { enabled: true },
-			dirs: ['src/store'],
 			vueTemplate: false,
 		}),
 		Unfonts({
