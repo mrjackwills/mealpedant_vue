@@ -187,7 +187,7 @@ import { useElementSize } from '@vueuse/core'
 import { useDisplay, useLayout } from 'vuetify'
 import { VRow } from 'vuetify/components'
 import { type DateMeal, TPerson } from '@/types'
-import { days, genesisDate, months } from '@/vanillaTS/globalConst'
+import { days, genesisDate, months, TABLE_HEIGHT_MIN } from '@/vanillaTS/globalConst'
 import { percentages } from '@/vanillaTS/helpers'
 const { smAndDown, mdAndDown } = useDisplay()
 const mealStore = mealModule()

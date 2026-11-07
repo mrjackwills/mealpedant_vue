@@ -50,7 +50,7 @@ const stores = {
 	loading: ['loadingModule'],
 	meal: ['mealModule'],
 	mealStorage: ['mealStorage'],
-	mealView: ['mealViewModule', 'TABLE_HEIGHT_MIN'],
+	mealView: ['mealViewModule'],
 	resetPassword: ['resetPasswordModule'],
 	snackbar: ['snackbarModule'],
 	twoFA: ['twoFAModule'],
