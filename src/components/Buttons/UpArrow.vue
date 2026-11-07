@@ -5,7 +5,6 @@
 			v-tooltip:top='"Scroll to top"'
 			class='mr-1 cl up_arrow'
 			color='error'
-			dark
 			:icon='mdiArrowCollapseUp'
 			position='fixed'
 			size='small'

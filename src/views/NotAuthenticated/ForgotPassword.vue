@@ -27,10 +27,9 @@
 							<v-btn
 								class='elevation-0 mr-4'
 								:color='loading || completed ? "" : "error"'
-								dark
 								:disabled='loading || completed'
-								large
 								rounded
+								size='large'
 								:variant='loading || completed ? "outlined" : "flat"'
 								@click='goback'
 							>
@@ -41,10 +40,9 @@
 							<v-btn
 								class='elevation-0'
 								:color='send_disabled?"":"secondary"'
-								dark
 								:disabled='send_disabled'
-								large
 								rounded
+								size='large'
 								:variant='send_disabled ? "outlined" : "flat"'
 								@click='forgot'
 							>

@@ -7,7 +7,7 @@
 		:height
 		hide-default-footer
 		hover
-		item-key='name'
+		item-value='category_id'
 		:items='tableData'
 		no-data-text=''
 	>

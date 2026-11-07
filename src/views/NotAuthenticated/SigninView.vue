@@ -75,8 +75,8 @@
 						<v-btn
 							:color='signin_disabled ? "" : "secondary"'
 							:disabled='signin_disabled'
-							large
 							rounded
+							size='large'
 							:variant='signin_disabled ? "outlined" : "flat"'
 							@click='signin'
 						>

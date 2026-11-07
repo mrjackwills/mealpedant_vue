@@ -10,32 +10,32 @@ export {}
 declare global {
   const EffectScope: typeof import('vue').EffectScope
   const actions: typeof import('./store/loading').actions
-  const adminModule: typeof import('./store/admin').adminModule
-  const browserModule: typeof import('./store/browser').browserModule
+  const adminModule: typeof import('@/store/admin').adminModule
+  const browserModule: typeof import('@/store/browser').browserModule
   const computed: typeof import('vue').computed
   const createApp: typeof import('vue').createApp
   const customRef: typeof import('vue').customRef
   const defineAsyncComponent: typeof import('vue').defineAsyncComponent
   const defineComponent: typeof import('vue').defineComponent
-  const dialogModule: typeof import('./store/dialog').dialogModule
-  const drawerModule: typeof import('./store/drawer').drawerModule
+  const dialogModule: typeof import('@/store/dialog').dialogModule
+  const drawerModule: typeof import('@/store/drawer').drawerModule
   const effectScope: typeof import('vue').effectScope
   const getCurrentInstance: typeof import('vue').getCurrentInstance
   const getCurrentScope: typeof import('vue').getCurrentScope
   const getCurrentWatcher: typeof import('vue').getCurrentWatcher
   const h: typeof import('vue').h
-  const infobarModule: typeof import('./store/infobar').infobarModule
+  const infobarModule: typeof import('@/store/infobar').infobarModule
   const inject: typeof import('vue').inject
   const isProxy: typeof import('vue').isProxy
   const isReactive: typeof import('vue').isReactive
   const isReadonly: typeof import('vue').isReadonly
   const isRef: typeof import('vue').isRef
   const isShallow: typeof import('vue').isShallow
-  const loadingModule: typeof import('./store/loading').loadingModule
+  const loadingModule: typeof import('@/store/loading').loadingModule
   const markRaw: typeof import('vue').markRaw
-  const mealModule: typeof import('./store/meal').mealModule
-  const mealStorage: typeof import('./store/mealStorage').mealStorage
-  const mealViewModule: typeof import('./store/mealView').mealViewModule
+  const mealModule: typeof import('@/store/meal').mealModule
+  const mealStorage: typeof import('@/store/mealStorage').mealStorage
+  const mealViewModule: typeof import('@/store/mealView').mealViewModule
   const nextTick: typeof import('vue').nextTick
   const onActivated: typeof import('vue').onActivated
   const onBeforeMount: typeof import('vue').onBeforeMount
@@ -57,18 +57,18 @@ declare global {
   const reactive: typeof import('vue').reactive
   const readonly: typeof import('vue').readonly
   const ref: typeof import('vue').ref
-  const resetPasswordModule: typeof import('./store/resetPassword').resetPasswordModule
+  const resetPasswordModule: typeof import('@/store/resetPassword').resetPasswordModule
   const resolveComponent: typeof import('vue').resolveComponent
   const shallowReactive: typeof import('vue').shallowReactive
   const shallowReadonly: typeof import('vue').shallowReadonly
   const shallowRef: typeof import('vue').shallowRef
-  const snackbarModule: typeof import('./store/snackbar').snackbarModule
+  const snackbarModule: typeof import('@/store/snackbar').snackbarModule
   const toRaw: typeof import('vue').toRaw
   const toRef: typeof import('vue').toRef
   const toRefs: typeof import('vue').toRefs
   const toValue: typeof import('vue').toValue
   const triggerRef: typeof import('vue').triggerRef
-  const twoFAModule: typeof import('./store/twoFA').twoFAModule
+  const twoFAModule: typeof import('@/store/twoFA').twoFAModule
   const unref: typeof import('vue').unref
   const useAttrs: typeof import('vue').useAttrs
   const useCssModule: typeof import('vue').useCssModule
@@ -80,7 +80,7 @@ declare global {
   const useRouter: typeof import('vue-router').useRouter
   const useSlots: typeof import('vue').useSlots
   const useTemplateRef: typeof import('vue').useTemplateRef
-  const userModule: typeof import('./store/user').userModule
+  const userModule: typeof import('@/store/user').userModule
   const watch: typeof import('vue').watch
   const watchEffect: typeof import('vue').watchEffect
   const watchPostEffect: typeof import('vue').watchPostEffect

@@ -66,7 +66,6 @@
 						<v-btn
 							class='elevation-0 mr-4'
 							color='error'
-							dark
 							:disabled='!user.current_password && !user.new_password || loading'
 							rounded
 							:size='buttonSize'

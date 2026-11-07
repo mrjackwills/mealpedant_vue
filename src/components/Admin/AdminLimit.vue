@@ -6,7 +6,7 @@
 				density='compact'
 				:headers
 				height='220'
-				item-key='users'
+				item-value='key'
 				:items='userLimits'
 			>
 				<template #item='{ item }'>
@@ -39,13 +39,13 @@ const headers = [
 		title: 'key',
 		align: 'start',
 		sortable: true,
-		value: 'key',
+		key: 'key',
 	},
 	{
 		title: 'points',
 		align: 'center',
 		sortable: true,
-		value: 'points',
+		key: 'points',
 	},
 	{
 		title: 'clear',

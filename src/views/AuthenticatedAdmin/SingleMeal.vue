@@ -176,7 +176,7 @@
 									density='compact'
 									:disabled='completed || loading || !meal.person || !meal.date'
 									label='select image'
-									:prepend-icon='``'
+									prepend-icon=''
 									:prepend-inner-icon='mdiAttachment'
 									variant='outlined'
 									@change='fileInserted'
@@ -188,7 +188,6 @@
 									:append-inner-icon='meal.photo_original ? mdiClose : ""'
 									class='ma-0 pa-0 text-body-small'
 									density='compact'
-									:prepend-icon='``'
 									:prepend-inner-icon='mdiAttachment'
 									variant='outlined'
 									@click:append-inner='clear'
@@ -212,8 +211,8 @@
 									class='elevation-0 text-black'
 									color='mealtype'
 									:disabled='loading || v$.$invalid'
-									large
 									rounded
+									size='large'
 									@click='deleteMeal'
 								>
 									<ButtonIcon color='black' :icon='mdiDeleteOutline' />
@@ -230,10 +229,9 @@
 									:block='smAndDown'
 									class='elevation-0'
 									color='error'
-									dark
 									:disabled='loading'
-									large
 									rounded
+									size='large'
 									@click='cancel'
 								>
 									<ButtonIcon :icon='mdiClose' />
@@ -251,10 +249,9 @@
 									:block='smAndDown'
 									class='elevation-0'
 									:color='submit_color'
-									dark
 									:disabled='submit_disabled'
-									large
 									rounded
+									size='large'
 									:variant='submit_variant'
 									@click='submit'
 								>

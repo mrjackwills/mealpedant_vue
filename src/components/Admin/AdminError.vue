@@ -46,19 +46,19 @@ const headers = [
 		title: 'timestamp',
 		align: 'start',
 		sortable: true,
-		value: 'timestamp',
+		key: 'timestamp',
 	},
 	{
 		title: 'level',
 		align: 'start',
 		sortable: true,
-		value: 'level',
+		key: 'level',
 	},
 	{
 		title: 'message',
 		align: 'start',
 		sortable: true,
-		value: 'fields',
+		key: 'fields',
 	},
 ] as const
 

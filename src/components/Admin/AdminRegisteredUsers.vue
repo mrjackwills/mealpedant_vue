@@ -38,7 +38,7 @@
 
 				<template #[`item.login_attempt_number`]='{ item: item_log }'>
 					<v-row class='ma-0 pa-0 justify-center' density='compact'>
-						<v-col class='ma-0 pa-0' cols='auto' density='compact'>
+						<v-col class='ma-0 pa-0' cols='auto'>
 							<v-btn
 								v-if='item_log.login_attempt_number && item_log.login_attempt_number > 0'
 								class='fab-fix'
@@ -250,49 +250,49 @@ const expanded = ref([])
 const registeredUsersHeaders = [
 	{
 		title: 'Active',
-		value: 'active',
+		key: 'active',
 		align: 'start',
 		sortable: true,
 	},
 	{
 		title: 'Email',
-		value: 'email',
+		key: 'email',
 		align: 'start',
 		sortable: true,
 	},
 	{
 		title: 'Admin',
-		value: 'admin',
+		key: 'admin',
 		align: 'start',
 		sortable: true,
 	},
 	{
 		title: '2FA',
-		value: 'tfa',
+		key: 'tfa',
 		align: 'start',
 		sortable: false,
 	},
 	{
 		title: 'Attempts',
-		value: 'login_attempt_number',
+		key: 'login_attempt_number',
 		align: 'start',
 		sortable: false,
 	},
 	{
 		title: 'Last Attempt',
-		value: 'last',
+		key: 'last',
 		align: 'start',
 		sortable: false,
 	},
 	{
 		title: 'Sessions',
-		value: 'sessions',
+		key: 'sessions',
 		align: 'start',
 		sortable: false,
 	},
 	{
 		title: 'Password Reset',
-		value: 'passwordReset',
+		key: 'passwordReset',
 		align: 'start',
 		sortable: false,
 	},

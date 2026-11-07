@@ -5,7 +5,7 @@
 		height='100%'
 		hide-default-footer
 		hover
-		item-key='name'
+		item-value='variant'
 		:items='tableData'
 		no-data-text=''
 	>

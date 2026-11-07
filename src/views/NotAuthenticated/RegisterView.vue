@@ -32,8 +32,8 @@
 						class='elevation-0 mr-4'
 						:color='loading || completed ? "" : "error"'
 						:disabled='loading || completed'
-						large
 						rounded
+						size='large'
 						:variant='loading || completed ? "outlined" : "flat"'
 						@click='cancel'
 					>
@@ -45,8 +45,8 @@
 						class='elevation-0'
 						:color='loading || v$.$invalid || completed ? "" : "secondary"'
 						:disabled='loading || v$.$invalid || completed'
-						large
 						rounded
+						size='large'
 						:variant='loading || v$.$invalid || completed ? "outlined" : "flat"'
 						@click='register'
 					>

@@ -46,7 +46,7 @@
 		<v-toolbar-items v-if='mobile' class='mr-xs-4'>
 			<v-row class='justify-center align-center' density='compact'>
 				<v-col class='mr-2' cols='auto'>
-					<v-icon class='' :icon='mdiMenu' large @click='drawer = !drawer' />
+					<v-icon class='' :icon='mdiMenu' size='large' @click='drawer = !drawer' />
 				</v-col>
 			</v-row>
 		</v-toolbar-items>

@@ -62,19 +62,19 @@
 				class='ma-0 pa-0 text-red-lighten-4 justify-start align-start'
 				density='compact'
 			>
-				<v-col class='pa-0 ma-0 ml-1' :class='computedDateFont' cols='12' density='compact'>
+				<v-col class='pa-0 ma-0 ml-1' :class='computedDateFont' cols='12'>
 					{{ filteredDay(item.date) }}
 				</v-col>
 
-				<v-col class='pa-0 ma-0 ml-1 mt-n2' :class='computedDateFont' cols='12' density='compact'>
+				<v-col class='pa-0 ma-0 ml-1 mt-n2' :class='computedDateFont' cols='12'>
 					{{ filteredDate(item.date) }}
 				</v-col>
 
-				<v-col class='pa-0 ma-0 ml-1 mt-n2' :class='computedDateFont' cols='12' density='compact'>
+				<v-col class='pa-0 ma-0 ml-1 mt-n2' :class='computedDateFont' cols='12'>
 					{{ filteredYear(item.date) }}
 				</v-col>
 
-				<v-col class='pa-0 ma-0 ml-1 mt-n2 mb-2' :class='computedDateFont' cols='12' density='compact'>
+				<v-col class='pa-0 ma-0 ml-1 mt-n2 mb-2' :class='computedDateFont' cols='12'>
 					day: {{ filteredDayNumber(item.date) }}
 				</v-col>
 			</v-row>

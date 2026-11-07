@@ -28,7 +28,7 @@
 							density='compact'
 							:disabled='confirm'
 							label='all'
-							@change='allToggle()'
+							@update:model-value='allToggle()'
 						/>
 					</v-col>
 

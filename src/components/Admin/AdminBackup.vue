@@ -92,14 +92,14 @@ const headers = [
 		title: 'name',
 		align: 'start',
 		sortable: true,
-		value: 'file_name',
+		key: 'file_name',
 		width: '70%',
 	},
 	{
 		title: 'size',
 		align: 'end',
 		sortable: true,
-		value: 'file_size',
+		key: 'file_size',
 		width: '15%',
 	},
 	{

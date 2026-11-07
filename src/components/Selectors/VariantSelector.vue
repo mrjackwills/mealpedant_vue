@@ -3,8 +3,6 @@
 		v-model='selectedType'
 		clearable
 		:disabled
-		item-text='t'
-		item-value='v'
 		:items='types'
 		:label
 		:menu-props='{ maxHeight: "400" }'

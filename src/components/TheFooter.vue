@@ -9,7 +9,7 @@
 	>
 		<v-row class='ma-0 pa-0 justify-center' density='compact'>
 
-			<v-col class='unselectable ma-0 pa-0 my-2' cols='auto' density='compact'>
+			<v-col class='unselectable ma-0 pa-0 my-2' cols='auto'>
 
 				<v-chip
 					class=''
