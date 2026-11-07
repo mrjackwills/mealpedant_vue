@@ -109,7 +109,7 @@ function closeDialog (): void {
 
 // Download the original photo, by adding it to the page as a link and clicking said link
 async function downloadOriginalFromStatic (): Promise<void> {
-	if (!photoUrlOriginal.value || !authenticated) return
+	if (!photoUrlOriginal.value || !authenticated.value) return
 	const image = await fetch_downloadPhoto.photo_get(`photo/${photoUrlOriginal.value}`)
 	if (image) {
 		const url = window.URL.createObjectURL(new Blob([image]))
