@@ -216,7 +216,7 @@ async function baseMealBefore (_to: RouteLocationNormalized, _from: RouteLocatio
 const baseRoutes: Array<RouteRecordRaw> = [
 	{
 		path: FrontEndRoutes.MEALS,
-		name: FrontEndRoutes.MEALS,
+		name: FrontEndNames.MEALS,
 		component: () => import('@/views/MealView.vue'),
 		beforeEnter: [baseBefore],
 	},
