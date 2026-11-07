@@ -57,16 +57,20 @@ import { snackError } from '@/services/snack'
 import { convert_date, genesisDateString, todayDateString } from '@/vanillaTS/helpers'
 
 const mealStore = mealModule()
-const startModel = ref(new Date(mealStore.search_by.start_date))
+function dateFromString (date: string): Date {
+	const [year, month, day] = date.split('-').map(Number)
+	return new Date(year, month - 1, day)
+}
+const startModel = ref(dateFromString(mealStore.search_by.start_date))
 const showStartDate = ref(false)
 
-const endModel = ref(new Date(mealStore.search_by.end_date))
+const endModel = ref(dateFromString(mealStore.search_by.end_date))
 const showEndDate = ref(false)
 
 watch(startModel, (i: u<Date>) => {
 	if (i) {
 		startDate.value = convert_date(i)
-		if (endModel.value && i < endModel.value) {
+		if (endModel.value && i <= endModel.value) {
 			mealStore.set_search_by_start_date(startDate.value)
 			showStartDate.value = false
 		} else {
@@ -77,7 +81,7 @@ watch(startModel, (i: u<Date>) => {
 
 watch(endModel, (i: u<Date>) => {
 	if (i) {
-		if (startModel.value && i > startModel.value) {
+		if (startModel.value && i >= startModel.value) {
 			endDate.value = convert_date(i)
 			mealStore.set_search_by_end_date(endDate.value)
 			showEndDate.value = false
@@ -91,8 +95,12 @@ const endDate = ref(mealStore.search_by.end_date)
 const is_filtered = computed(() => mealStore.is_filtered)
 watch(is_filtered, (i: boolean) => {
 	if (!i) {
-		endDate.value = todayDateString()
-		startDate.value = genesisDateString()
+		const start = genesisDateString()
+		const end = todayDateString()
+		startDate.value = start
+		endDate.value = end
+		startModel.value = dateFromString(start)
+		endModel.value = dateFromString(end)
 	}
 })
 
