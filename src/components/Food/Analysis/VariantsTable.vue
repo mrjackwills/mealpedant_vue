@@ -30,7 +30,7 @@
 
 						<v-col class='ma-0 pa-0 font-italic mono-num' cols='6'>
 							<span v-tooltip:top='has_filter ? "% filtered meals" : "% all meals"'>
-								{{ (100 / (total_meals_visible) * (item.q.Dave + item.q.Jack)).toFixed(2) }}%
+								{{ percentages(item.q.Dave + item.q.Jack, total_meals_visible) }}%
 							</span>
 						</v-col>
 					</v-row>
@@ -48,7 +48,7 @@
 									v-tooltip:top='"% split"'
 									class='ma-0 pa-0 font-italic mono-num'
 								>
-									{{ (item.q.Dave !== 0) ? ((100 / (item.q.Dave + item.q.Jack) * item.q.Dave).toFixed(2)) : '0.00' }}%
+									{{ percentages(item.q.Dave, item.q.Dave + item.q.Jack) }}%
 								</v-col>
 							</v-row>
 						</v-col>
@@ -64,11 +64,11 @@
 									class='ma-0 pa-0 font-italic mono-num'
 								>
 									<span v-if='authenticated'>
-										{{ (item.q.Jack !== 0) ? ((100 / (item.q.Dave + item.q.Jack) * item.q.Jack).toFixed(2)) : '0.00' }}%
+										{{ percentages(item.q.Jack, item.q.Dave + item.q.Jack) }}%
 									</span>
 
 									<span v-else>
-										{{ (100 / (total_meals) * item.q.Jack).toFixed(2) }}%
+										{{ percentages(item.q.Jack, total_meals) }}%
 									</span>
 								</v-col>
 							</v-row>
@@ -86,7 +86,7 @@
 <script setup lang='ts'>
 import { useDisplay } from 'vuetify'
 import { type TCategoryTotals, TPerson } from '@/types'
-import { formatCategoryName } from '@/vanillaTS/helpers'
+import { formatCategoryName, percentages } from '@/vanillaTS/helpers'
 
 const { smAndDown, platform } = useDisplay()
 const mealStore = mealModule()
