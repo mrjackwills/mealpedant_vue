@@ -163,7 +163,7 @@ const timeout = computed({
 const timeout_text = computed(() => {
 	if (timeout.value) return `${zeroPad(timeout.value)}`
 	if (passwordRequired.value && (
-		!user.value.password || passwordLength.value < 10)) {
+		!user.value.password || passwordLength.value < PASSWORD_MIN_LENGTH)) {
 		return 'password required'
 	}
 	if (passwordRequired.value && twoFA_always_required.value && (
@@ -176,7 +176,7 @@ const timeout_text = computed(() => {
 
 const timeout_icon = computed(() => {
 	if (timeout.value) return ''
-	if ((passwordRequired.value && !user.value.password) || (passwordRequired.value && passwordLength.value < 10)) {
+	if ((passwordRequired.value && !user.value.password) || (passwordRequired.value && passwordLength.value < PASSWORD_MIN_LENGTH)) {
 		return mdiLock
 	}
 	if ((passwordRequired.value && twoFA_always_required.value && !user.value.token) || (passwordRequired.value && twoFA_always_required.value && tokenLength.value < 6)) {
