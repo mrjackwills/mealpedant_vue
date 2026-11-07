@@ -45,7 +45,7 @@
 								<v-spacer />
 
 								<v-col :class='{ "ml-md-12": returnThis(item.show) }' cols='auto'>
-									<v-icon>{{ returnThis(item.icon) }}</v-icon>
+									<v-icon :icon='returnThis(item.icon)' />
 								</v-col>
 							</v-row>
 						</v-col>
@@ -130,6 +130,8 @@ onMounted(() => {
  * Return the value of a name this.param, used in v-for iterations
  * @param {string} param Valid key from data: () attribute
  */
+function returnThis (param: TAdminShow): boolean
+function returnThis (param: 'emailIcon' | 'errorIcon' | 'limitIcon' | 'memoryIcon' | 'backupIcon' | 'registeredUsersIcon'): string
 function returnThis (param: TAdminShow | 'emailIcon' | 'errorIcon' | 'limitIcon' | 'memoryIcon' | 'backupIcon' | 'registeredUsersIcon'): boolean | string | null {
 	switch (param) {
 		case 'showBackup': {

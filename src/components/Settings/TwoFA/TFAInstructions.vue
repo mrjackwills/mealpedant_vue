@@ -10,7 +10,7 @@
 				<v-col v-for='(item, index) of appLinks' :key='index' class='' cols='auto'>
 					<a :href='item.href' rel='noopener noreferrer' target='_blank'>
 						<v-btn rounded variant='flat'>
-							<v-icon>{{ item.icon }}</v-icon>
+							<v-icon :icon='item.icon' />
 							{{ item.platform }}
 						</v-btn>
 					</a>

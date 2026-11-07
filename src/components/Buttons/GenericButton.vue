@@ -21,7 +21,7 @@
 					</v-col>
 
 					<v-col class='ma-0 pa-0 text-right' cols='3' md='auto'>
-						<v-icon class='mr-1' size='medium'>{{ showHideIcon }}</v-icon>
+						<v-icon class='mr-1' :icon='showHideIcon' size='medium' />
 					</v-col>
 
 				</v-row>
