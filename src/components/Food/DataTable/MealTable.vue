@@ -259,9 +259,8 @@ const filteredDays = computed(() => mealStore.filtered_date_meals.length)
 
 const authenticated = computed(() => userModule().authenticated)
 const headers = computed(() => {
-	const date_width = mdAndDown.value ? '20' : '10'
-	const dave_width = show_jack.value ? '40' : '90'
-	const jack_width = show_dave.value ? '40' : '90'
+	const date_width = mdAndDown.value ? 20 : 10
+	const person_width = show_dave.value && show_jack.value ? (100 - date_width) / 2 : 100 - date_width
 
 	const headers = [{
 		align: 'start' as const,
@@ -278,7 +277,7 @@ const headers = computed(() => {
 		sortable: false,
 		title: TPerson.DAVE,
 		key: TPerson.DAVE,
-		width: `${dave_width}%`,
+		width: `${person_width}%`,
 	})
 
 	if (show_jack.value) headers.push({
@@ -287,7 +286,7 @@ const headers = computed(() => {
 		sortable: false,
 		title: TPerson.JACK,
 		key: TPerson.JACK,
-		width: `${jack_width}%`,
+		width: `${person_width}%`,
 	})
 
 	return headers
