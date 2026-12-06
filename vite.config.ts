@@ -23,7 +23,7 @@ const pwaOptions: Partial<VitePWAOptions> = {
 		short_name: 'MealPedant',
 		theme_color: '#212121',
 		background_color: '#929892',
-		id: process.env.npm_package_version,
+		id: '/',
 		icons: [
 			{
 				src: 'img/icons/android-chrome-192x192.png',
