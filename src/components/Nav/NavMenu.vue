@@ -6,7 +6,7 @@
 		class='unselectable'
 		color='navmenu'
 		:location='mobile ? "right" : "left"'
-		:mobile-breakpoint='840'
+		:mobile='mobile'
 		:rail='mini'
 		width='150'
 	>
