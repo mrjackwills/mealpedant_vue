@@ -254,9 +254,10 @@ function focusMethod (model: string): void {
 
 // / When visible, set a timeout for the button, if params are met
 function mountedTimeout (): void {
+	clearInterval(timeoutInterval.value)
 	if (!isIntersecting.value || !timeout.value) return
 	timeoutInterval.value = window.setInterval(() => {
-		timeout.value = timeout.value > 0 ? timeout.value -= 1 : timeout.value
+		if (timeout.value > 0) timeout.value -= 1
 		if (timeout.value < 1) clearInterval(timeoutInterval.value)
 	}, 1000)
 }
@@ -268,6 +269,8 @@ function onIntersect (is_i: boolean): void {
 onMounted(() => {
 	mountedTimeout()
 })
+
+onBeforeUnmount(clearTimeouts)
 
 watch(isIntersecting, (i: boolean) => {
 	if (i) mountedTimeout()
