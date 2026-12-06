@@ -242,30 +242,32 @@ export const mealModule = defineStore(ModuleName.Meal, {
 		},
 
 		// Replace the whole meal dataset from a (possibly cached) compressed response, and rebuild all derived state
-		set (x: c_MealInfo) {
+		set (x: c_MealInfo): boolean {
 			const meals = uncompress_meals(x)
-			if (meals) {
-				this.date_meals = meals.date_meals
-				this.meal_descriptions = meals.meal_descriptions
-				this.meal_categories = meals.meal_categories
-				// Normalised copies (diacritics removed, uppercased) so term matching is case & diacritic insensitive
-				this.meal_category_normalized = new Map<number, string>(
-					[...meals.meal_categories.entries()].map(([key, value]) => [
-						key,
-						this.normalise_string(value),
-					]),
-				)
-				this.meal_description_normalized = new Map<number, string>(
-					[...meals.meal_descriptions.entries()].map(([key, value]) => [
-						key,
-						this.normalise_string(value),
-					]),
-				)
-
-				// The underlying data changed, so cached term matches & filter results are stale
-				termMatchCache.clear()
-				this.clear_search_history()
+			if (!meals) {
+				return false
 			}
+			this.date_meals = meals.date_meals
+			this.meal_descriptions = meals.meal_descriptions
+			this.meal_categories = meals.meal_categories
+			// Normalised copies (diacritics removed, uppercased) so term matching is case & diacritic insensitive
+			this.meal_category_normalized = new Map<number, string>(
+				[...meals.meal_categories.entries()].map(([key, value]) => [
+					key,
+					this.normalise_string(value),
+				]),
+			)
+			this.meal_description_normalized = new Map<number, string>(
+				[...meals.meal_descriptions.entries()].map(([key, value]) => [
+					key,
+					this.normalise_string(value),
+				]),
+			)
+
+			// The underlying data changed, so cached term matches & filter results are stale
+			termMatchCache.clear()
+			this.clear_search_history()
+			return true
 		},
 
 		// Store the data-source hash, used to detect when the server's meal data changes
