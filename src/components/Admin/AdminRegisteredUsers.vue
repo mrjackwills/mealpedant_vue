@@ -246,7 +246,7 @@ const loading = computed({
 })
 const registeredUsers = computed((): TAllUserInfo => adminModule().registeredUsers)
 
-const expanded = ref([])
+// const expanded = ref([])
 const registeredUsersHeaders = [
 	{
 		title: 'Active',
@@ -315,10 +315,11 @@ async function resetAttempt (email: string): PV {
 
 async function removeSession (ulid: string, email: string): PV {
 	await fetch_admin.session_delete(ulid)
+	loading.value = true
 	const session = await fetch_admin.session_get(email)
 	if (session) {
 		sessionData.value = session
-		if (sessionData.value.length === 0) expanded.value = []
+		// if (sessionData.value.length === 0) expanded.value = []
 	}
 	loading.value = false
 }

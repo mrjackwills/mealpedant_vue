@@ -151,6 +151,7 @@ async function deleteFile (fileName: string): PV {
  *  @param {string} filename valid filename of format /^mealpedant_\d{4}-\d{2}-\d{2}_\d{2}\.\d{2}\.\d{2}_(PHOTOS_)?SQL_REDIS_LOGS_[0-9a-fA-F]{8}\.tar\.gpg$/
  */
 async function downloadFile (filename: string): PV {
+	loading.value = true
 	const downloadLink = document.createElement('a')
 	downloadLink.setAttribute('href', `${env.domain_api}/admin/backup/${filename}`)
 	downloadLink.setAttribute('download', filename)
