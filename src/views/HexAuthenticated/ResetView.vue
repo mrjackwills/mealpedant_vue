@@ -79,6 +79,7 @@ import { useDisplay } from 'vuetify'
 import { fetch_incognito } from '@/services/fetch'
 import { snackSuccess } from '@/services/snack'
 import { FrontEndRoutes } from '@/types/const_routes'
+import { PASSWORD_MIN_LENGTH } from '@/vanillaTS/globalConst'
 import { passwordCheck } from '@/vanillaTS/hibp'
 const { mdAndDown, smAndDown } = useDisplay()
 
