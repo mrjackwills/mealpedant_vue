@@ -130,9 +130,25 @@ function onIntersect (is_i: boolean): void {
 	isIntersecting.value = is_i
 }
 
+// The delayed photo reset must not erase a photo from a later dialog open
+let clear_photo_timeout: number | undefined
+
+function cancel_clear_photo (): void {
+	if (clear_photo_timeout !== undefined) {
+		window.clearTimeout(clear_photo_timeout)
+		clear_photo_timeout = undefined
+	}
+}
+
+watch(dialog, (visible: boolean) => {
+	if (visible) cancel_clear_photo()
+})
+
+onUnmounted(cancel_clear_photo)
+
 watch(isIntersecting, (i: boolean) => {
 	if (!i) {
-		window.setTimeout(() => mealViewStore.clear_photo(), 100)
+		clear_photo_timeout = window.setTimeout(() => mealViewStore.clear_photo(), 100)
 		dialog.value = false
 	}
 })
