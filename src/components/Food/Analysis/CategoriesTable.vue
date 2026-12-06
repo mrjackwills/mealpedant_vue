@@ -47,7 +47,8 @@
 							class='ma-0 pa-0 font-italic mono-num'
 							cols='6'
 						>
-							{{ percentages(item.t, total_meals) }}%
+							<!-- prior: {{ percentages(item.t, total_meals) }}% -->
+							{{ percentages(item.t, total_meals_visible) }}%
 						</v-col>
 					</v-row>
 
@@ -86,7 +87,8 @@
 										{{ percentages(item.j, item.t) }}% </span>
 
 									<span v-else>
-										{{ percentages(item.j, originalLength) }}%
+										<!-- prior: {{ percentages(item.j, originalLength) }}% -->
+										{{ percentages(item.j, total_meals) }}%
 									</span>
 								</v-col>
 							</v-row>
@@ -199,7 +201,9 @@ const height = computed((): string => {
 })
 
 const authenticated = computed(() => userModule().authenticated)
-const total_meals = computed(() => mealStore.get_total_meals_visible())
+const total_meals = computed(() => mealStore.get_total_meals())
+// prior: const total_meals = computed(() => mealStore.get_total_meals_visible())
+const total_meals_visible = computed(() => mealStore.get_total_meals_visible())
 const has_filter = computed(() => mealStore.is_filtered)
 const show_dave = computed(() => mealStore.show_dave)
 const show_jack = computed(() => mealStore.show_jack)
@@ -241,7 +245,7 @@ const tableData = computed((): Array<TCategoryTableDate> => {
 	return Array.from(data.values()).toSorted((a, b) => b.t - a.t)
 })
 
-const originalLength = computed(() => mealStore.date_meals.length)
+// prior: const originalLength = computed(() => mealStore.date_meals.length)
 
 const headers = [
 	{
