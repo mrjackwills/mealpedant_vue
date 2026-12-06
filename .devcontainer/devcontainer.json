@@ -29,7 +29,7 @@
 				"mutantdino.resourcemonitor",
 				"tamasfe.even-better-toml",
 				"redhat.vscode-yaml",
-				"vue.volar",
+				"Vue.volar",
 				"yoavbls.pretty-ts-errors"
 			]
 		}
