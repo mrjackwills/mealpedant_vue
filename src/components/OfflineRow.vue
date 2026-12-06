@@ -48,7 +48,8 @@ const goOnlineInterval = ref(0)
 async function goOnline (): Promise<void> {
 	try {
 		loading.value = true
-		await fetch_incognito.online_get()
+		const online = await fetch_incognito.online_get()
+		if (!online) return
 		if (authenticated.value) {
 			mealStorage.delete()
 			infobarModule().$reset()
