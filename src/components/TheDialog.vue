@@ -200,7 +200,6 @@ const visible = computed({
 
 const isIntersecting = ref(false)
 const loading = ref(false)
-const localDisabled = ref(false)
 const passwordVisible = ref(false)
 const timeoutInterval = ref(0)
 const tokenFields = [
@@ -229,7 +228,6 @@ function cancel (): void {
 function clearTimeouts (): void {
 	clearInterval(timeoutInterval.value)
 	clearTimeout(dialogClearTimeout.value)
-	localDisabled.value = false
 	timeout.value = 0
 }
 

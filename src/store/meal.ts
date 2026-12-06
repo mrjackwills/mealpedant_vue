@@ -146,8 +146,6 @@ export const mealModule = defineStore(ModuleName.Meal, {
 		filtered_meal_categories: new Map() as MealCategoryMap,
 		filtered_meal_descriptions: new Map() as MealDescriptionMap,
 		filtered_meal_variants: new Set() as Set<TMealVariant>,
-		filtered_search_term_date: 0,
-		filtered_search_term: '',
 	}),
 
 	getters: {
@@ -286,7 +284,6 @@ export const mealModule = defineStore(ModuleName.Meal, {
 			this.filtered_meal_descriptions = new Map()
 			this.filtered_meal_categories = new Map()
 			this.filtered_meal_variants = new Set()
-			this.filtered_search_term_date = 0
 			this.is_filtered = false
 			this.filtered_date_meals = []
 			this.search_by = default_search_by(userModule().authenticated)

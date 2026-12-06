@@ -154,9 +154,6 @@ export type TCategoryTotals = Array<{
 	}
 }>
 
-export type TFilterClick = 'removePhotos' | 'removeDisabled' | 'removeJack' | 'removeDave' | 'reset'
-export type TFilterDisabled = 'photoDisabled' | 'personDisabled' | 'original'
-
 type TFetchStatus = { status: (typeof HttpCode)[keyof typeof HttpCode] }
 
 export type TSigninBody = { response: { twoFABackup: boolean } }

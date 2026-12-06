@@ -28,7 +28,6 @@ const { needRefresh, updateServiceWorker } = useRegisterSW()
 
 const description = computed(() => browserModule().description)
 const drawStore = drawerModule()
-const init = ref(false)
 const route = useRoute()
 const route_name = computed(() => router.currentRoute.value.name)
 const router = useRouter()
@@ -40,7 +39,6 @@ const { isSwiping, direction } = useSwipe(swipe)
 
 onBeforeMount(async () => {
 	await fetch_incognito.online_get()
-	init.value = true
 	browserModule().set_pwa(useMediaQuery('(display-mode: standalone)').value)
 })
 
