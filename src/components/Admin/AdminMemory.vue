@@ -34,8 +34,7 @@
 					<v-row
 						v-for='(item, index) in buttonArray'
 						:key='index'
-						class='justify-center'
-						:class='{ "mt-4": index === 1 }'
+						class='justify-center mt-4'
 						density='compact'
 					>
 						<v-col class='pa-0' cols='12' md='auto'>
