@@ -88,12 +88,12 @@ import { useDisplay } from 'vuetify'
 import { type TCategoryTotals, TPerson } from '@/types'
 import { formatCategoryName, percentages } from '@/vanillaTS/helpers'
 
-const { smAndDown, platform } = useDisplay()
+const { smAndDown } = useDisplay()
 const mealStore = mealModule()
 const authenticated = computed(() => userModule().authenticated)
 const total_meals = computed(() => mealStore.get_total_meals())
 const total_meals_visible = computed(() => mealStore.get_total_meals_visible())
-const density = computed(() => platform.value.firefox ? 'comfortable' : 'compact')
+defineProps<{ density: 'comfortable' | 'compact' }>()
 
 const has_filter = computed(() => mealStore.is_filtered)
 

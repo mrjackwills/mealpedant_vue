@@ -160,12 +160,12 @@ import { mdiArrowCollapseDown, mdiArrowCollapseUp } from '@mdi/js'
 import { useDisplay } from 'vuetify'
 import { formatCategoryName, percentages } from '@/vanillaTS/helpers'
 
-const { smAndDown, platform } = useDisplay()
+const { smAndDown } = useDisplay()
 
 const table = ref()
 const scroll_up_disabled = ref(false)
 const scroll_down_disabled = ref(false)
-const density = computed(() => authenticated.value ? (platform.value.firefox ? 'compact' : 'comfortable') : 'compact')
+defineProps<{ density: 'comfortable' | 'compact' }>()
 const first_id = computed(() => tableData.value[0]?.category_id)
 const last_id = computed(() => tableData.value.at(-1)?.category_id)
 
