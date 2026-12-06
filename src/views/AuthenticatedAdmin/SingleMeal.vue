@@ -22,6 +22,7 @@
 										<v-date-picker
 											v-model='mealDate'
 											first-day-of-week='1'
+											:max='todayDateString()'
 											:min='genesisDateString()'
 										/>
 									</v-menu>
