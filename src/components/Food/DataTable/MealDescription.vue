@@ -87,6 +87,7 @@ const editHref = computed(() => {
 })
 
 function loadPhoto (): void {
+	mealViewStore.clear_photo()
 	if (props.photo?.converted) mealViewStore.set_dialog_photo_url_converted(props.photo.converted)
 	if (props.photo?.original) mealViewStore.set_dialog_photo_url_original(props.photo.original)
 	mealViewStore.set_photo_date(props.date)
