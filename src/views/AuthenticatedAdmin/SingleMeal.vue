@@ -369,10 +369,7 @@ onBeforeMount(async () => {
 			await router.push(FrontEndRoutes.MEALS)
 		}
 	}
-	if (editMeal.value) {
-		browserModule().set_pageTitle('Edit Meal')
-		browserModule().set_description('Meal Pedant - Edit an existing meal')
-	} else {
+	if (!editMeal.value) {
 		browserModule().set_pageTitle('Add Meal')
 		browserModule().set_description('Meal Pedant - Add a new meal')
 	}
