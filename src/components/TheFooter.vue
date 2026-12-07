@@ -28,7 +28,7 @@
 					<section v-else>
 						<!-- <a :href target='_blank' rel='noopener noreferrer' class='text-body-small'> -->
 						<a class='text-body-small text-black' href='https://www.github.com/mrjackwills' rel='noopener noreferrer' target='_blank'>
-							<v-icon class='mr-2' color='black' href='' :icon='mdiGithub' />
+							<v-icon class='mr-2' color='black' :icon='mdiGithub' />
 						</a>
 
 						<span class='' @click='buildInfo'>
