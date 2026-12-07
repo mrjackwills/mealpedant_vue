@@ -279,7 +279,7 @@ import { VBtn } from 'vuetify/components'
 import { dialoger } from '@/services/dialog'
 import { fetch_adminMeal, fetch_adminPhoto } from '@/services/fetch'
 import { snackError, snackSuccess } from '@/services/snack'
-import { TPerson } from '@/types'
+import { TMealVariant, TPerson } from '@/types'
 import { FrontEndRoutes } from '@/types/const_routes'
 import { env } from '@/vanillaTS/env'
 import { convert_date, genesisDateString, todayDateString } from '@/vanillaTS/helpers'
@@ -457,7 +457,7 @@ watch(mealDate, (i: u<Date>) => {
 	}
 })
 
-const mealVariants = ['restaurant' as const, 'takeaway' as const, 'vegetarian' as const]
+const mealVariants = [TMealVariant.RESTAURANT, TMealVariant.TAKEAWAY, TMealVariant.VEGETARIAN]
 
 // Remove any uploaded photos, go back to meals back
 async function cancel (): PV {

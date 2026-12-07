@@ -1,54 +1,49 @@
 <template>
 	<v-select
-		v-model='selectedType'
+		v-model='selected'
+		chips
 		clearable
+		closable-chips
 		:disabled
-		:items='types'
+		:items
 		:label
 		:menu-props='{ maxHeight: "400" }'
+		multiple
 		no-data-text='hide-no-date'
 		:prepend-inner-icon='mdiStarThreePointsOutline'
 		variant='underlined'
-		@click:clear='reset'
-		@update:model-value='typeSearch'
 	/>
 </template>
 
 <script setup lang='ts'>
-import type { PV, TMealVariant } from '@/types'
+import type { TMealVariantVal } from '@/types'
 import { mdiStarThreePointsOutline } from '@mdi/js'
+import { formatCategoryName } from '@/vanillaTS/helpers'
 
 const mealStore = mealModule()
-const selectedType = ref(undefined as undefined | TMealVariant)
-const types = computed(() => mealStore.get_meal_types)
 
-const disabled = computed(() => types.value.length === 0)
-const label = computed(() => disabled.value ? 'no match' : 'variant')
-
-async function reset (): PV {
-	mealStore.clear_all_filters()
-}
-
-// The reset can get called from other modules, so need to watch then reset
-const is_filtered = computed(() => mealModule().is_filtered)
-watch(is_filtered, (i: boolean) => {
-	if (!i) {
-		selectedType.value = undefined
+// Show the variants that the other filters still allow, plus any picked variant,
+// so a picked variant never disappears from the list
+const items = computed(() => {
+	const variants = new Set(mealStore.get_variants_available)
+	for (const variant of mealStore.search_by.variants) {
+		variants.add(variant)
 	}
+	return Array.from(variants)
+		.map(variant => ({
+			title: formatCategoryName(variant),
+			value: variant,
+		}))
+		.toSorted((a, b) => a.title.localeCompare(b.title))
 })
 
-function typeSearch (): void {
-	if (selectedType.value) {
-		if (selectedType.value === 'restaurant') {
-			mealStore.set_search_by_restaurant()
-		}
-		if (selectedType.value === 'takeaway') {
-			mealStore.set_search_by_takeaway()
-		}
-		if (selectedType.value === 'vegetarian') {
-			mealStore.set_search_by_vegetarian()
-		}
-	}
-}
+// Copy the array both ways, so the selector can never change the store state in place
+const selected = computed({
+	get: (): Array<TMealVariantVal> => [...mealStore.search_by.variants],
+	set: (x: Array<TMealVariantVal> | null): void => mealStore.set_search_by_variants(x ?? []),
+})
+
+const disabled = computed(() => items.value.length === 0)
+const label = computed(() => disabled.value ? 'no match' : 'variants')
 
 </script>

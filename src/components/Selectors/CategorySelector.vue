@@ -1,15 +1,16 @@
 <template>
 	<v-select
-		v-model.lazy='selected_category'
+		v-model='selected'
+		chips
 		clearable
+		closable-chips
 		:disabled
-		:items='category_names'
+		:items='items'
 		:label
 		:menu-props='{ maxHeight: max_height }'
+		multiple
 		:prepend-inner-icon='mdiFormatListBulletedType'
 		variant='underlined'
-		@click:clear='reset'
-		@update:model-value='update_categories'
 	/>
 </template>
 
@@ -19,30 +20,31 @@ import { useDisplay } from 'vuetify'
 import { formatCategoryName } from '@/vanillaTS/helpers'
 const { height } = useDisplay()
 
-const selected_category = ref(undefined as undefined | string)
 const mealStore = mealModule()
 
-const categories = computed(() => mealStore.get_all_filtered_categories_sorted_alpha)
-
-function update_categories (): void {
-	if (selected_category.value) mealStore.set_search_by_category(selected_category.value.toUpperCase())
-}
-
-// The reset can get called from other modules, so need to watch then reset
-const is_filtered = computed(() => mealStore.is_filtered)
-watch(is_filtered, (i: boolean) => {
-	if (!i) selected_category.value = undefined
+// Show the categories that the other filters still allow, plus any picked category,
+// so a picked category never disappears from the list
+const items = computed(() => {
+	const ids = new Set(mealStore.get_categories_available)
+	for (const id of mealStore.search_by.category_ids) {
+		ids.add(id)
+	}
+	return Array.from(ids)
+		.map(id => ({
+			title: formatCategoryName(mealStore.get_category_by_id(id)),
+			value: id,
+		}))
+		.toSorted((a, b) => a.title.localeCompare(b.title))
 })
 
-const disabled = computed(() => categories.value.length === 0)
-const label = computed(() => disabled.value ? 'no match' : 'category')
+// Copy the array both ways, so the selector can never change the store state in place
+const selected = computed({
+	get: (): Array<number> => [...mealStore.search_by.category_ids],
+	set: (x: Array<number> | null): void => mealStore.set_search_by_categories(x ?? []),
+})
 
-const category_names = computed(() => categories.value.map(i => formatCategoryName(i[1])))
-
-function reset (): void {
-	mealStore.clear_all_filters()
-	selected_category.value = undefined
-}
+const disabled = computed(() => items.value.length === 0)
+const label = computed(() => disabled.value ? 'no match' : 'categories')
 
 const max_height = computed(() => `${height.value * 0.66}px`)
 

@@ -85,7 +85,7 @@
 
 <script setup lang='ts'>
 import { useDisplay } from 'vuetify'
-import { type TCategoryTotals, TPerson } from '@/types'
+import { type TCategoryTotals, TMealVariant, TPerson } from '@/types'
 import { formatCategoryName, percentages } from '@/vanillaTS/helpers'
 
 const { smAndDown } = useDisplay()
@@ -122,21 +122,21 @@ const headers = [
 function default_totals (): TCategoryTotals {
 	return [
 		{
-			variant: 'restaurant',
+			variant: TMealVariant.RESTAURANT,
 			q: {
 				Dave: 0,
 				Jack: 0,
 			},
 		},
 		{
-			variant: 'takeaway',
+			variant: TMealVariant.TAKEAWAY,
 			q: {
 				Dave: 0,
 				Jack: 0,
 			},
 		},
 		{
-			variant: 'vegetarian',
+			variant: TMealVariant.VEGETARIAN,
 			q: {
 				Dave: 0,
 				Jack: 0,
@@ -151,7 +151,7 @@ const tableData = computed((): TCategoryTotals => {
 	const totals = default_totals()
 	for (const item of mealStore.get_meals.date_meals) {
 		for (const person of [TPerson.DAVE, TPerson.JACK]) {
-			for (const v of ['restaurant' as const, 'takeaway' as const, 'vegetarian' as const]) {
+			for (const v of [TMealVariant.RESTAURANT, TMealVariant.TAKEAWAY, TMealVariant.VEGETARIAN]) {
 				if (item?.[person]?.[v]) {
 					const totalsIndex = totals.findIndex(i => i.variant.toLowerCase().startsWith(v))
 					const item = totals[totalsIndex]

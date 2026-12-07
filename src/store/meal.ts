@@ -1,9 +1,9 @@
 /* eslint-disable unicorn/no-this-outside-of-class */
-import type { c_MealInfo, c_search_by, DateMeal, MealCategoryMap, MealDescriptionMap, MealHistoryValue, MealInfo, search_by, TMealVariant, TPersonFood, TPersonVal } from '@/types'
+import type { c_MealInfo, c_search_by, DateMeal, MealCategoryMap, MealDescriptionMap, MealHistoryValue, MealInfo, search_by, TMealVariantVal, TPersonFood, TPersonVal } from '@/types'
 import { defineStore } from 'pinia'
 import router from '@/router'
 import { snackError } from '@/services/snack'
-import { TPerson } from '@/types'
+import { TMealVariant, TPerson } from '@/types'
 import { ModuleName } from '@/types/const_module'
 import { genesisDateString, todayDateString } from '@/vanillaTS/helpers'
 
@@ -21,16 +21,14 @@ const compress_date = (input: string): string => input.slice(2).replaceAll('-', 
 // Return the default, unfiltered search criteria, with some fields tuned to the current auth state
 function default_search_by (authed: boolean): search_by {
 	return {
-		category_id: 0,
+		category_ids: [],
 		end_date: todayDateString(),
 		include_dave: authed,
 		include_jack: true,
-		include_restaurant: true,
-		include_takeaway: true,
-		include_vegetarian: true,
 		only_photos: false,
 		start_date: genesisDateString(),
 		term: '',
+		variants: [],
 	}
 }
 
@@ -106,6 +104,20 @@ const num_to_bool = (x: number): boolean => x === 1
 // Convert a boolean into the compressed 1/0 flag
 const bool_to_num = (x: boolean): number => x ? 1 : 0
 
+// Read the category ids from a link value, which holds one number or a list. Old links hold one number.
+const to_category_ids = (x: number | Array<number> | undefined): Array<number> => x === undefined ? [] : (Array.isArray(x) ? x : [x])
+
+// Write the category ids as no value, one number, or a list, so a single pick keeps the old link format
+function compress_category_ids (ids: Array<number>): number | Array<number> | undefined {
+	if (ids.length === 0) {
+		return undefined
+	}
+	if (ids.length === 1) {
+		return ids[0]
+	}
+	return ids
+}
+
 // Convert text to UTF-8 before base64, so that btoa() accepts every character
 const encode_filter = (x: string): string => btoa(Array.from(new TextEncoder().encode(x), i => String.fromCodePoint(i)).join(''))
 
@@ -133,7 +145,7 @@ export const mealModule = defineStore(ModuleName.Meal, {
 		meal_description_normalized: new Map() as MealDescriptionMap,
 		meal_category_normalized: new Map() as MealCategoryMap,
 		meal_categories: new Map() as MealCategoryMap,
-		meal_types: ['restaurant', 'takeaway', 'vegetarian'] as Array<TMealVariant>,
+		meal_types: [TMealVariant.RESTAURANT, TMealVariant.TAKEAWAY, TMealVariant.VEGETARIAN] as Array<TMealVariantVal>,
 
 		default_search_by_stringified: JSON.stringify(default_search_by(userModule().authenticated)),
 
@@ -145,7 +157,8 @@ export const mealModule = defineStore(ModuleName.Meal, {
 		filtered_date_meals: [] as Array<DateMeal>,
 		filtered_meal_categories: new Map() as MealCategoryMap,
 		filtered_meal_descriptions: new Map() as MealDescriptionMap,
-		filtered_meal_variants: new Set() as Set<TMealVariant>,
+		filtered_categories_available: new Set() as Set<number>,
+		filtered_variants_available: new Set() as Set<TMealVariantVal>,
 	}),
 
 	getters: {
@@ -158,18 +171,20 @@ export const mealModule = defineStore(ModuleName.Meal, {
 		show_dave (): boolean {
 			return this.search_by.include_dave
 		},
-		// Available meal variants, restricted to those present in the filtered results when a filter is applied
-		get_meal_types (): Array<TMealVariant> {
-			return this.is_filtered ? Array.from(this.filtered_meal_variants).toSorted((a, b) => a.localeCompare(b)) : this.meal_types
-		},
 		// Get a category name by id, or an empty string if unknown
 		get_category_by_id: state => {
 			return (id: number): string => state.meal_categories.get(id) ?? ''
 		},
-		// return the filtered categories by alphabetical order
-		get_all_filtered_categories_sorted_alpha (state): Array<[number, string]> {
-			const source = state.is_filtered ? state.filtered_meal_categories : state.meal_categories
-			return Array.from(source).toSorted((a, b) => a[1].localeCompare(b[1]))
+		// Category ids that the current criteria can still show. The category selection itself is ignored,
+		// so a picked category never hides the other categories that also match.
+		get_categories_available (): Array<number> {
+			return this.is_filtered
+				? Array.from(this.filtered_categories_available)
+				: Array.from(this.meal_categories.keys())
+		},
+		// Variants that the current criteria can still show. The variant selection itself is ignored.
+		get_variants_available (): Array<TMealVariantVal> {
+			return this.is_filtered ? Array.from(this.filtered_variants_available) : this.meal_types
 		},
 		// return the categories by alphabetical order
 		get_all_categories_sorted_alpha (): Array<[number, string]> {
@@ -206,17 +221,26 @@ export const mealModule = defineStore(ModuleName.Meal, {
 		uncompress_search_by (x: c_search_by): search_by {
 			const authenticated = userModule().authenticated
 			const dsb = default_search_by(authenticated)
+			// A present variant key means that the user picked that variant
+			const variants = [] as Array<TMealVariantVal>
+			if (num_to_bool(x.r ?? 0)) {
+				variants.push(TMealVariant.RESTAURANT)
+			}
+			if (num_to_bool(x.t ?? 0)) {
+				variants.push(TMealVariant.TAKEAWAY)
+			}
+			if (num_to_bool(x.v ?? 0)) {
+				variants.push(TMealVariant.VEGETARIAN)
+			}
 			const result = {
-				category_id: x.c ?? dsb.category_id,
+				category_ids: to_category_ids(x.c),
 				end_date: x.e === undefined ? dsb.end_date : uncompress_date(x.e),
 				include_dave: x.d === undefined ? dsb.include_dave : num_to_bool(x.d),
 				include_jack: x.j === undefined ? dsb.include_jack : num_to_bool(x.j),
-				include_restaurant: x.r === undefined ? dsb.include_restaurant : false,
-				include_takeaway: x.t === undefined ? dsb.include_takeaway : false,
-				include_vegetarian: x.v === undefined ? dsb.include_vegetarian : false,
 				only_photos: x.p === undefined ? dsb.only_photos : num_to_bool(x.p),
 				start_date: x.s === undefined ? dsb.start_date : uncompress_date(x.s),
 				term: x.m ?? dsb.term,
+				variants,
 			}
 			if (!authenticated) {
 				result.include_dave = false
@@ -228,16 +252,16 @@ export const mealModule = defineStore(ModuleName.Meal, {
 		compress_search_by (x: search_by): c_search_by {
 			const dsb = default_search_by(userModule().authenticated)
 			return {
-				c: x.category_id === dsb.category_id ? undefined : x.category_id,
+				c: compress_category_ids(x.category_ids),
 				d: x.include_dave === dsb.include_dave ? undefined : bool_to_num(x.include_dave),
 				e: x.end_date === dsb.end_date ? undefined : compress_date(x.end_date),
 				j: x.include_jack === dsb.include_jack ? undefined : bool_to_num(x.include_jack),
 				m: x.term === dsb.term ? undefined : x.term,
 				p: x.only_photos === dsb.only_photos ? undefined : bool_to_num(x.only_photos),
-				r: x.include_restaurant === dsb.include_restaurant ? undefined : bool_to_num(!x.include_restaurant),
+				r: x.variants.includes(TMealVariant.RESTAURANT) ? 1 : undefined,
 				s: x.start_date === dsb.start_date ? undefined : compress_date(x.start_date),
-				t: x.include_takeaway === dsb.include_takeaway ? undefined : bool_to_num(!x.include_takeaway),
-				v: x.include_vegetarian === dsb.include_vegetarian ? undefined : bool_to_num(!x.include_vegetarian),
+				t: x.variants.includes(TMealVariant.TAKEAWAY) ? 1 : undefined,
+				v: x.variants.includes(TMealVariant.VEGETARIAN) ? 1 : undefined,
 			}
 		},
 
@@ -285,7 +309,8 @@ export const mealModule = defineStore(ModuleName.Meal, {
 			clearTimeout(filterQueryTimeout)
 			this.filtered_meal_descriptions = new Map()
 			this.filtered_meal_categories = new Map()
-			this.filtered_meal_variants = new Set()
+			this.filtered_categories_available = new Set()
+			this.filtered_variants_available = new Set()
 			this.is_filtered = false
 			this.filtered_date_meals = []
 			this.search_by = default_search_by(userModule().authenticated)
@@ -295,21 +320,9 @@ export const mealModule = defineStore(ModuleName.Meal, {
 			}
 		},
 
-		// Toggle vegetarian, then search
-		set_search_by_vegetarian () {
-			this.search_by.include_vegetarian = !this.search_by.include_vegetarian
-			this.filter_by_search_by()
-		},
-
-		// Toggle restaurant, then search
-		set_search_by_restaurant () {
-			this.search_by.include_restaurant = !this.search_by.include_restaurant
-			this.filter_by_search_by()
-		},
-
-		// Toggle takeaway, then search
-		set_search_by_takeaway () {
-			this.search_by.include_takeaway = !this.search_by.include_takeaway
+		// Set the variant selection, then search
+		set_search_by_variants (selected: Array<TMealVariantVal>) {
+			this.search_by.variants = [...selected]
 			this.filter_by_search_by()
 		},
 
@@ -347,13 +360,10 @@ export const mealModule = defineStore(ModuleName.Meal, {
 			this.filter_by_search_by()
 		},
 
-		// Set the category, then search
-		set_search_by_category (x: string) {
-			const id = Array.from(this.meal_categories).find(i => i[1] === x)
-			if (id) {
-				this.search_by.category_id = id[0]
-				this.filter_by_search_by()
-			}
+		// Set the category selection, then search
+		set_search_by_categories (ids: Array<number>) {
+			this.search_by.category_ids = [...ids]
+			this.filter_by_search_by()
 		},
 
 		// Attempt to convert a base64 param to a search_by, and then run the search
@@ -401,8 +411,9 @@ export const mealModule = defineStore(ModuleName.Meal, {
 				this.search_history.set(searchKey, cachedResult)
 				this.filtered_meal_descriptions = cachedResult.filtered_meal_descriptions
 				this.filtered_meal_categories = cachedResult.filtered_meal_categories
+				this.filtered_categories_available = cachedResult.filtered_categories_available
+				this.filtered_variants_available = cachedResult.filtered_variants_available
 				this.filtered_date_meals = cachedResult.filtered_date_meals
-				this.filtered_meal_variants = cachedResult.filtered_meal_variants
 				this.is_filtered = true
 				this.update_filter_query()
 				return
@@ -447,7 +458,7 @@ export const mealModule = defineStore(ModuleName.Meal, {
 				matchedDescriptionIds = termMatches.descriptions
 			}
 
-			// Which people this search should include, derived from the include_* toggles
+			// Which people this search should include, derived from the include_dave and include_jack flags
 			const targetPeople = [] as Array<typeof TPerson.DAVE | typeof TPerson.JACK>
 			if (search_by.include_dave) {
 				targetPeople.push(TPerson.DAVE)
@@ -456,15 +467,22 @@ export const mealModule = defineStore(ModuleName.Meal, {
 				targetPeople.push(TPerson.JACK)
 			}
 
-			// Accumulators: ids of the categories/descriptions present in the results, the variants seen, and the matching days keyed by date
+			// Accumulators: ids of the categories/descriptions present in the results, and the matching days keyed by date
 			const tmpCatId = new Set<number>()
 			const tmpDescId = new Set<number>()
-			const filteredMealVariants = new Set<TMealVariant>()
 			const filteredDateMealsMap = new Map<string, BothTPersonFood>()
 
+			// Ids that the other filters still allow, so that a selector can hide the rest
+			const categoriesAvailable = new Set<number>()
+			const variantsAvailable = new Set<TMealVariantVal>()
+
+			// An empty selection means "any", so a non-empty selection must contain at least one of its entries
+			const selectedCategories = search_by.category_ids
+			const selectedVariants = search_by.variants
+
 			/*
-			 * Test one meal's people against every filter. Each check is an early-out;
-			 * only reaching the bottom means that person's meal is included in the result.
+			 * Test one meal's people against every filter. The date, person, photo, and term tests are common.
+			 * The category and the variant tests run apart, so each one can record the options that it allows.
 			 */
 			const process_meal = (meal: DateMeal): void => {
 				for (const person of targetPeople) {
@@ -475,23 +493,22 @@ export const mealModule = defineStore(ModuleName.Meal, {
 					if (search_by.only_photos && !mealPerson.photo) {
 						continue // photos-only filter rejects meals without a photo
 					}
-					if (!search_by.include_takeaway && !mealPerson.takeaway) {
-						continue // only takeaway meals are included
-					}
-					if (!search_by.include_vegetarian && !mealPerson.vegetarian) {
-						continue // only vegetarian meals are included
-					}
-					if (!search_by.include_restaurant && !mealPerson.restaurant) {
-						continue // only restaurant meals are included
-					}
-					if (search_by.category_id && mealPerson.meal_category_id !== search_by.category_id) {
-						continue // different category than the one selected
-					}
 					if (searchTerm && !matchedCategoryIds.has(mealPerson.meal_category_id) && !matchedDescriptionIds.has(mealPerson.meal_description_id)) {
 						continue // term not found in this meal's category or description
 					}
 
-					this.add_entry(filteredDateMealsMap, filteredMealVariants, tmpCatId, tmpDescId, meal, person, mealPerson)
+					const matchVariants = selectedVariants.length === 0 || selectedVariants.some(v => Boolean(mealPerson[v]))
+					const matchCategory = selectedCategories.length === 0 || selectedCategories.includes(mealPerson.meal_category_id)
+
+					if (matchVariants) {
+						categoriesAvailable.add(mealPerson.meal_category_id)
+					}
+					if (matchCategory) {
+						this.add_variant(variantsAvailable, mealPerson)
+					}
+					if (matchVariants && matchCategory) {
+						this.add_entry(filteredDateMealsMap, tmpCatId, tmpDescId, meal, person, mealPerson)
+					}
 				}
 			}
 
@@ -505,17 +522,19 @@ export const mealModule = defineStore(ModuleName.Meal, {
 				}
 			}
 
-			// Assemble the final view from the accumulated ids, the variant set and the sorted day list
+			// Assemble the final view from the accumulated ids and the sorted day list
 			this.filtered_meal_descriptions = this.get_filtered_map(tmpDescId, this.meal_descriptions)
 			this.filtered_meal_categories = this.get_filtered_map(tmpCatId, this.meal_categories)
 			this.filtered_date_meals = this.converted_map_to_array(filteredDateMealsMap)
-			this.filtered_meal_variants = filteredMealVariants
+			this.filtered_categories_available = categoriesAvailable
+			this.filtered_variants_available = variantsAvailable
 
 			// Store the computed view so the same search is instant next time
 			this.search_history.set(searchKey, {
 				filtered_meal_descriptions: this.filtered_meal_descriptions,
 				filtered_meal_categories: this.filtered_meal_categories,
-				filtered_meal_variants: this.filtered_meal_variants,
+				filtered_categories_available: this.filtered_categories_available,
+				filtered_variants_available: this.filtered_variants_available,
 				filtered_date_meals: this.filtered_date_meals,
 			})
 
@@ -587,17 +606,15 @@ export const mealModule = defineStore(ModuleName.Meal, {
 			return total
 		},
 
-		// Add a matched meal/person to the filtered output, and record variants & description/category ids
+		// Add a matched meal/person to the filtered output, and record description/category ids
 		add_entry (
 			filtered_date_meals: Map<string, BothTPersonFood>,
-			filtered_meal_variants: Set<TMealVariant>,
 			temp_category_id_set: Set<number>,
 			temp_meal_description_id_set: Set<number>,
 			meal: DateMeal,
 			person: TPersonVal,
 			meal_person: TPersonFood,
 		) {
-			this.add_variant(filtered_meal_variants, meal_person)
 			this.add_description_category_id(temp_category_id_set, temp_meal_description_id_set, meal_person)
 
 			// Merge into the existing day's entry, or create a new one for just this person
@@ -611,16 +628,16 @@ export const mealModule = defineStore(ModuleName.Meal, {
 			}
 		},
 
-		// Add a given person food's variant flags to the set
-		add_variant (filtered_meal_variants: Set<TMealVariant>, meal_person: TPersonFood) {
+		// Add the variants that a given person food has to the set
+		add_variant (variants_available: Set<TMealVariantVal>, meal_person: TPersonFood) {
 			if (meal_person.restaurant) {
-				filtered_meal_variants.add('restaurant')
+				variants_available.add(TMealVariant.RESTAURANT)
 			}
 			if (meal_person.takeaway) {
-				filtered_meal_variants.add('takeaway')
+				variants_available.add(TMealVariant.TAKEAWAY)
 			}
 			if (meal_person.vegetarian) {
-				filtered_meal_variants.add('vegetarian')
+				variants_available.add(TMealVariant.VEGETARIAN)
 			}
 		},
 
