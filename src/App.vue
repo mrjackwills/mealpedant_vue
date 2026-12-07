@@ -29,17 +29,18 @@ const { needRefresh, updateServiceWorker } = useRegisterSW()
 const description = computed(() => browserModule().description)
 const drawStore = drawerModule()
 const route = useRoute()
-const route_name = computed(() => router.currentRoute.value.name)
-const router = useRouter()
+const route_name = computed(() => route.name)
 const swipe = ref<HTMLElement | null>(null)
 const title = computed(() => browserModule().pageTitle)
 const authenticated = computed(() => userModule().authenticated)
 
 const { isSwiping, direction } = useSwipe(swipe)
 
+const isStandalone = useMediaQuery('(display-mode: standalone)')
+
 onBeforeMount(async () => {
 	await fetch_incognito.online_get()
-	browserModule().set_pwa(useMediaQuery('(display-mode: standalone)').value)
+	browserModule().set_pwa(isStandalone.value)
 })
 
 watch(isSwiping, (i: boolean) => {
