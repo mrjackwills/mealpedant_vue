@@ -157,9 +157,9 @@
 										<v-img alt='A photograph of a meal' contain max-height='40vh' :src='imageUrl' />
 									</v-col>
 
-									<v-col v-if='imageUrl' class='ma-0 pa-0 text-center mt-2' cols='12'>
+									<v-col v-if='originalPhotoUrl' class='ma-0 pa-0 text-center mt-2' cols='12'>
 										<v-chip class=''>
-											<a :href='env.gen_photo_url(meal.photo_original)' target='_blank'>
+											<a :href='originalPhotoUrl' target='_blank'>
 												<v-icon class='mr-2' color='white' :icon='mdiCamera' />
 												<span class='text-white'>see original</span>
 											</a>
@@ -436,6 +436,7 @@ const dataReady = ref(false)
 const editMealHasPhoto = ref(false)
 const imageToUpload = ref(undefined as File | undefined)
 const imageUrl = ref('')
+const originalPhotoUrl = computed(() => meal.value.photo_original ? env.gen_photo_url(meal.value.photo_original) : '')
 const original_date = ref('')
 const editMeal = ref(false)
 const showDate = ref(false)
@@ -536,7 +537,7 @@ async function fileInserted (): PV {
 		const response = await fetch_adminPhoto.photo_post(data)
 		if (response) {
 			[meal.value.photo_original, meal.value.photo_converted] = [response.original, response.converted]
-			imageUrl.value = env.gen_photo_url(meal.value.photo_converted)
+			imageUrl.value = env.gen_photo_url(response.converted)
 		}
 	} finally {
 		imageToUpload.value = undefined

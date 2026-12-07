@@ -94,7 +94,7 @@ const imageCache = computed(() => {
 })
 
 const authenticated = computed(() => userModule().authenticated)
-const imgSource = computed(() => env.gen_photo_url(photoUrlConverted.value))
+const imgSource = computed(() => photoUrlConverted.value ? env.gen_photo_url(photoUrlConverted.value) : '')
 const maxWidth = computed(() => mdAndUp.value ? '60vw' : '100vw')
 const photoDate = computed(() => mealViewStore.dialog_photo_date)
 const photoPerson = computed(() => mealViewStore.dialog_photo_person)
