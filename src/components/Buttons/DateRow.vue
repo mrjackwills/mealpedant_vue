@@ -69,9 +69,10 @@ const showEndDate = ref(false)
 
 watch(startModel, (i: u<Date>) => {
 	if (i) {
-		startDate.value = convert_date(i)
+		const next = convert_date(i)
+		startDate.value = next
 		if (endModel.value && i <= endModel.value) {
-			mealStore.set_search_by_start_date(startDate.value)
+			if (next !== mealStore.search_by.start_date) mealStore.set_search_by_start_date(next)
 			showStartDate.value = false
 		} else {
 			snackError({ message: 'Invalid start date' })
@@ -82,8 +83,9 @@ watch(startModel, (i: u<Date>) => {
 watch(endModel, (i: u<Date>) => {
 	if (i) {
 		if (startModel.value && i >= startModel.value) {
-			endDate.value = convert_date(i)
-			mealStore.set_search_by_end_date(endDate.value)
+			const next = convert_date(i)
+			endDate.value = next
+			if (next !== mealStore.search_by.end_date) mealStore.set_search_by_end_date(next)
 			showEndDate.value = false
 		} else snackError({ message: 'Invalid end date' })
 	}
@@ -97,10 +99,10 @@ watch(is_filtered, (i: boolean) => {
 	if (!i) {
 		const start = genesisDateString()
 		const end = todayDateString()
-		startDate.value = start
-		endDate.value = end
 		startModel.value = dateFromString(start)
 		endModel.value = dateFromString(end)
+		startDate.value = start
+		endDate.value = end
 	}
 })
 
