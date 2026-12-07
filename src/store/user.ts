@@ -18,6 +18,7 @@ export const userModule = defineStore(ModuleName.User, {
 			this.authenticated = b
 			mealStorage.delete()
 			mealViewModule().$reset()
+			mealModule().clear_search_history()
 			mealModule().$reset()
 		},
 
@@ -46,6 +47,7 @@ export const userModule = defineStore(ModuleName.User, {
 			this.clear_email_admin()
 			infobarModule().$reset()
 			mealViewModule().$reset()
+			mealModule().clear_search_history()
 			mealModule().$reset()
 			twoFAModule().$reset()
 			mealStorage.delete()

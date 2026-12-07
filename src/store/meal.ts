@@ -289,7 +289,6 @@ export const mealModule = defineStore(ModuleName.Meal, {
 			)
 
 			// The underlying data changed, so cached term matches & filter results are stale
-			termMatchCache.clear()
 			this.clear_search_history()
 			return true
 		},
@@ -299,8 +298,10 @@ export const mealModule = defineStore(ModuleName.Meal, {
 			this.hash = x
 		},
 
-		// Drop all cached filter results
+		// Drop all cached filter results, the term match cache, and any pending query-param update
 		clear_search_history () {
+			clearTimeout(filterQueryTimeout)
+			termMatchCache.clear()
 			this.search_history = new Map()
 		},
 
