@@ -208,17 +208,19 @@ function onIntersect (visible: boolean, date: string): void {
 const table = ref()
 
 function scrollTableStart (): void {
+	if (!table.value) return
 	scroll_up_disabled.value = true
 	scroll_down_disabled.value = false
 	table.value.scrollToIndex(0)
 }
 
 function scrollTableEnd (): void {
-	if (tableData.value.length === 0) return
+	if (!table.value || tableData.value.length === 0) return
+	const lastIndex = tableData.value.length - 1
 	scroll_down_disabled.value = true
 	scroll_up_disabled.value = false
-	table.value.scrollToIndex(tableData.value.length - 1)
-	setTimeout(() => table.value.scrollToIndex(tableData.value.length - 1), 1)
+	table.value.scrollToIndex(lastIndex)
+	setTimeout(() => table.value?.scrollToIndex(lastIndex), 1)
 }
 
 const b64 = computed(() => mealStore.filter_b64)

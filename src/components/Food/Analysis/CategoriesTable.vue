@@ -182,16 +182,19 @@ function onIntersect (visible: boolean, category_id: number): void {
 }
 
 function scrollTableStart (): void {
+	if (!table.value) return
 	scroll_up_disabled.value = true
 	scroll_down_disabled.value = false
 	table.value.scrollToIndex(0)
 }
 
 function scrollTableEnd (): void {
+	if (!table.value || tableData.value.length === 0) return
+	const lastIndex = tableData.value.length - 1
 	scroll_down_disabled.value = true
 	scroll_up_disabled.value = false
-	table.value.scrollToIndex(tableData.value.length - 1)
-	setTimeout(() => table.value.scrollToIndex(tableData.value.length - 1), 1)
+	table.value.scrollToIndex(lastIndex)
+	setTimeout(() => table.value?.scrollToIndex(lastIndex), 1)
 }
 
 const mealStore = mealModule()
