@@ -27,7 +27,7 @@ onBeforeUnmount(() => {
 const scrolled = ref(false)
 
 function scrollEvent (): void {
-	scrolled.value = window.scrollY > 200 ? true : false
+	scrolled.value = window.scrollY > 200
 }
 
 function goToTop (): void {
