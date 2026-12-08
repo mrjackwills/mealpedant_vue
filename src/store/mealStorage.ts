@@ -48,7 +48,12 @@ class MealStorage {
 	 */
 	meals_set (input: c_MealInfo): void {
 		const input_json = JSON.stringify(input)
-		window.localStorage.setItem(this.#meal_name, input_json)
+		try {
+			window.localStorage.setItem(this.#meal_name, input_json)
+		} catch {
+			// A full or blocked localStorage must not stop the meals view
+			this.delete()
+		}
 	}
 
 	// Check hash and get meals, save to storage, else return and insert into pinia
