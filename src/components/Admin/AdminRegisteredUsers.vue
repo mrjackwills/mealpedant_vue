@@ -42,7 +42,7 @@
 							<v-btn
 								v-if='item_log.login_attempt_number && item_log.login_attempt_number > 0'
 								class='fab-fix'
-								fab
+								icon
 								size='small'
 								variant='text'
 								@click='resetAttempt(item_log.email)'
@@ -87,7 +87,7 @@
 				</template>
 
 				<template #[`item.sessions`]='{ item: item_sessions, internalItem, toggleExpand }'>
-					<v-btn fab size='small' variant='text' @click='showRow(item_sessions.email, toggleExpand, internalItem)'>
+					<v-btn icon size='small' variant='text' @click='showRow(item_sessions.email, toggleExpand, internalItem)'>
 						<v-icon :icon='activeSessionsIcon(item_sessions.email)' />
 					</v-btn>
 				</template>
