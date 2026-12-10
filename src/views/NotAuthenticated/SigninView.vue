@@ -29,7 +29,7 @@
 								v-model='user.token'
 								:autofocus='mdAndUp'
 								:disabled='loading'
-								:hint='"Your 2FA code is required to sign in"'
+								:hint='otpHint'
 								inputmode='numeric'
 								label='2FA code'
 								pattern='[0-9]*'
@@ -126,6 +126,9 @@ function appendClick (): void {
 }
 
 const otpBackupEnabled = ref(false)
+const otpHint = computed(() => otpBackupEnabled.value
+	? 'Your 2FA code or a backup code is required to sign in'
+	: 'Your 2FA code is required to sign in')
 const textFields = computed(() => {
 	return [
 		{
@@ -212,7 +215,7 @@ async function signin (): PV {
 		router.push(FrontEndRoutes.MEALS)
 	} else if (loginRequest?.status === HttpCode.ACCEPTED) {
 		twoFARequired.value = true
-		otpBackupEnabled.value = loginRequest.response.twoFABackup
+		otpBackupEnabled.value = loginRequest.response.two_fa_backup
 		snackbarModule().$reset()
 	} else {
 		cancel()

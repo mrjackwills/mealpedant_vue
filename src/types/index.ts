@@ -163,8 +163,7 @@ export type TCategoryTotals = Array<{
 
 type TFetchStatus = { status: (typeof HttpCode)[keyof typeof HttpCode] }
 
-// this is two_fa_backup!
-export type TSigninBody = { response: { twoFABackup: boolean } }
+export type TSigninBody = { response: { two_fa_backup: boolean } }
 export type TSigninResponse = TSigninBody & TFetchStatus
 
 export type TAdminFetchNames = 'backup' | 'limit' | 'email' | 'user' | 'memory' | 'error'
