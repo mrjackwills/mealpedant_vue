@@ -6,7 +6,7 @@
 					reset your password</p>
 
 				<v-row class='justify-center' wrap>
-					<v-col cols='12' md='4' sm='8'>
+					<v-col cols='12' md='4'>
 						<v-form ref='form' @submit.prevent>
 							<v-text-field
 								v-model='user.email'

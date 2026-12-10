@@ -7,7 +7,7 @@
 		</v-row>
 
 		<v-row class='my-0 justify-center'>
-			<v-col cols='12' md='6' sm='8'>
+			<v-col cols='12' md='6'>
 				<v-form method='post' @submit.prevent>
 					<v-text-field v-show='false' autocomplete='email' label='email' type='email' />
 

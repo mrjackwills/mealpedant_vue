@@ -1,7 +1,7 @@
 <template>
 	<v-container v-if='dataReady' class='' fluid>
 		<v-row class='justify-center' density='compact'>
-			<v-col cols='12' lg='8' sm='10'>
+			<v-col cols='12' lg='8' md='10'>
 				<v-row class='ma-0 pa-0' :class='justify'>
 
 					<!-- Date -->

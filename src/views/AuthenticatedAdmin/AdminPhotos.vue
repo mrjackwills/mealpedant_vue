@@ -61,7 +61,7 @@
 				class='text-body-large d-flex child-flex'
 				cols='9'
 				lg='4'
-				sm='5'
+				md='5'
 			>
 
 				<template v-if='item.meal_date && item.person'>

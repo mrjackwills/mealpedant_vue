@@ -5,7 +5,6 @@
 			class='mt-8'
 			cols='12'
 			md='6'
-			sm='8'
 		>
 			<v-row
 				v-for='(value, name) in memory'

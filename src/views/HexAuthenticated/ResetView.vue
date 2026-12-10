@@ -5,7 +5,7 @@
 				<p class='text-center mb-2' :class='fontSize'>Please enter a new password</p>
 
 				<v-row class='justify-center' wrap>
-					<v-col cols='12' md='5' sm='8'>
+					<v-col cols='12' md='5'>
 						<v-form method='post' @submit.prevent>
 							<v-text-field
 								v-for='(item, index) in textFields'

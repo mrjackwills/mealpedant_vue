@@ -1,19 +1,19 @@
 <template>
 	<v-row class='ma-0 pa-0 justify-center' density='compact'>
-		<v-col class='ma-0 pa-0' cols='12' sm='8'>
+		<v-col class='ma-0 pa-0' cols='12' md='8'>
 			<v-data-table-virtual
 				class='elevation-1 mt-4'
 				density='compact'
 				:headers
 				height='220'
 				:items='backup'
-				:mobile='smAndDown'
+				:mobile='false'
 				no-data-text='no backups found'
 			>
 				<template #item='{item}'>
 					<tr>
 						<td class='text-left cl' @click='downloadFile(item.file_name)'>
-							<ButtonIcon :icon='mdiDownload' margin='mr-1' :size='mdAndDown?"x-small":""' />
+							<ButtonIcon :icon='mdiDownload' margin='mr-1' :size='smAndDown?"x-small":""' />
 							<span :class='smAndDown?"smalltext":"text-body-small"'>{{ item.file_name }}</span>
 						</td>
 
@@ -75,7 +75,7 @@ import { fetch_admin } from '@/services/fetch'
 import { snackSuccess } from '@/services/snack'
 import { env } from '@/vanillaTS/env'
 import { bytes_to_mb } from '@/vanillaTS/helpers'
-const { mdAndDown, smAndDown } = useDisplay()
+const { smAndDown } = useDisplay()
 
 const backup = computed((): TBackup => adminModule().backup)
 

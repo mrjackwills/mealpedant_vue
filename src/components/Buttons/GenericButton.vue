@@ -4,7 +4,7 @@
 			class='pa-0 my-0'
 			cols='12'
 			lg='3'
-			sm='6'
+			md='6'
 			xl='2'
 		>
 			<v-btn block :disabled='isDisabled' variant='text' @click='buttonSection = !buttonSection'>

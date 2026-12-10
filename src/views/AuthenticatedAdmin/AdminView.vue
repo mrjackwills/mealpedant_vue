@@ -2,7 +2,7 @@
 	<v-row class='mx-3 justify-center' density='compact' wrap>
 		<v-col class='cl' cols='12'>
 			<v-row class=' justify-center' density='compact' wrap>
-				<v-col cols='12' sm='8'>
+				<v-col cols='12' md='8'>
 					<router-link :to='FrontEndRoutes.ADMIN_PHOTO'>
 						<v-row class='' density='compact'>
 							<v-col class='' cols='12'>
@@ -28,7 +28,7 @@
 
 		<v-col v-for='(item, index) in adminRows' :key='index' cols='12'>
 			<v-row class=' justify-center pa-0 ma-0' density='compact' wrap>
-				<v-col cols='12' sm='8'>
+				<v-col cols='12' md='8'>
 					<v-row class='' density='compact'>
 						<v-col cols='12'>
 							<v-row
@@ -86,7 +86,7 @@
 			</v-col>
 
 			<v-row v-if='index !== adminRows.length - 1' class=' justify-center' density='compact'>
-				<v-col cols='12' sm='8'>
+				<v-col cols='12' md='8'>
 					<v-divider />
 				</v-col>
 			</v-row>

@@ -1,6 +1,6 @@
 <template>
 	<v-row class='justify-center'>
-		<v-col cols='12' md='6' sm='8'>
+		<v-col cols='12' md='6'>
 			<v-form @submit.prevent>
 				<v-row class='justify-space-between' density='compact' wrap>
 					<v-col class='ma-0 pa-0' cols='9'>

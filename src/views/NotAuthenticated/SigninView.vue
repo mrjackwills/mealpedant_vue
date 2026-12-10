@@ -1,7 +1,7 @@
 <template>
 	<v-container class='' fluid>
 		<v-row class='justify-center'>
-			<v-col cols='12' md='4' sm='8'>
+			<v-col cols='12' md='4'>
 				<v-form v-if='!twoFARequired' method='post' @submit.prevent>
 					<v-text-field
 						v-for='(item, index) in textFields'

@@ -7,7 +7,7 @@
 
 			<v-col v-if='!setupProcessStarted && !backupProcess' class='pa-0' cols='11'>
 				<v-row class='my-3 justify-center' density='compact'>
-					<v-col cols='12' md='6' sm='8'>
+					<v-col cols='12' md='6'>
 						<v-divider />
 					</v-col>
 				</v-row>
