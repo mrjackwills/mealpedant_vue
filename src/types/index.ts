@@ -53,12 +53,13 @@ export type TPhoto = Record<'o' | 'c', string>
 export type TPhotoLong = Record<'original' | 'converted', string>
 
 export type TUserInfo = {
-	timestamp: Date
+	timestamp: string
 	login_attempt_number?: number
 }
 & Record<'full_name' | 'email' | 'user_creation_ip', string>
 & Record<'active' | 'admin' | 'two_fa_active', boolean>
-& Partial<Record<'password_reset_id' | 'password_reset_creation_ip' | 'login_ip' | 'user_agent_string' | 'reset_string' | 'login_date' | 'password_reset_date', string>>
+& Partial<Record<'password_reset_creation_ip' | 'login_ip' | 'user_agent_string' | 'reset_string' | 'login_date' | 'password_reset_date', string>>
+& { password_reset_id?: number }
 & Partial<Record<'password_reset_consumed' | 'login_success', boolean>>
 
 export type TAdminPatch = {

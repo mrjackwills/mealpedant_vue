@@ -77,6 +77,7 @@ const withEmail = ref(false)
 const { copy } = useClipboard()
 
 async function copyString (): Promise<void> {
+	// err here!
 	await copy(`${env.domain_www}/user/reset/${props.resetString}`)
 }
 

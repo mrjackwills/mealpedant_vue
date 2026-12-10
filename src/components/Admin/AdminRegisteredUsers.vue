@@ -82,7 +82,7 @@
 						:password-creation-ip='item_password.password_reset_creation_ip'
 						:password-reset-date='item_password.password_reset_date'
 						:password-reset-id='item_password.password_reset_id'
-						:reset_string='item_password.reset_string'
+						:reset-string='item_password.reset_string'
 					/>
 				</template>
 
