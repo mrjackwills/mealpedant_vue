@@ -120,7 +120,7 @@ export type TLimit = Array<{
 
 export type TAllUserInfo = Array<TUserInfo>
 
-export type TAdminSession = Record<'user_agent' | 'ip' | 'login_date' | 'end_date' | 'ulid' | 'current', string>
+export type TAdminSession = Record<'user_agent' | 'ip' | 'login_date' | 'end_date' | 'ulid', string> & Record<'current', boolean>
 
 export type TConfirmFunction = (authentication: TAuthObject) => Promise<void>
 
