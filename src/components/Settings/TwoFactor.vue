@@ -19,6 +19,7 @@
 <script setup lang='ts'>
 import type { PV, TAuthObject } from '@/types'
 import { useDisplay } from 'vuetify'
+import { useLoading } from '@/composables/useLoading'
 import { dialoger } from '@/services/dialog'
 import { fetch_authenticatedUser } from '@/services/fetch'
 import { snackSuccess } from '@/services/snack'
@@ -31,14 +32,7 @@ const backupText = computed(() => backup_count.value > 0 ? `Backups enabled - ${
 const backup_count = computed(() => twoFAStore.backup_count)
 const backupProcess = computed(() => twoFAStore.backupProcess)
 const headingSize = computed(() => mdAndDown.value ? 'text-headline-medium' : 'text-headline-large')
-const loading = computed({
-	get (): boolean {
-		return loadingModule().loading
-	},
-	set (b: boolean): void {
-		loadingModule().set_loading(b)
-	},
-})
+const loading = useLoading()
 
 // @param {Object} AuthObject - {password: string, token?:string, twoFABackup?:boolean}
 async function removeTwoFAFunction (authObject: TAuthObject): PV {

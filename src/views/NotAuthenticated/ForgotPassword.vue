@@ -63,19 +63,13 @@ import useVuelidate from '@vuelidate/core'
 import { email, required } from '@vuelidate/validators'
 import { useRouter } from 'vue-router'
 import { useDisplay } from 'vuetify'
+import { useLoading } from '@/composables/useLoading'
 import { fetch_incognito } from '@/services/fetch'
 import { snackSuccess } from '@/services/snack'
 
 const { mdAndDown } = useDisplay()
 
-const loading = computed({
-	get (): boolean {
-		return loadingModule().loading
-	},
-	set (b: boolean): void {
-		loadingModule().set_loading(b)
-	},
-})
+const loading = useLoading()
 
 const send_disabled = computed(() => v$.value.$invalid || loading.value || completed.value)
 

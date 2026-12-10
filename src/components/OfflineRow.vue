@@ -27,6 +27,7 @@
 
 <script setup lang='ts'>
 import { mdiWifiStrengthAlertOutline } from '@mdi/js'
+import { useLoading } from '@/composables/useLoading'
 import { fetch_adminMeal, fetch_incognito } from '@/services/fetch'
 
 onBeforeUnmount(() => {
@@ -35,14 +36,7 @@ onBeforeUnmount(() => {
 
 const authenticated = computed(() => userModule().authenticated)
 
-const loading = computed({
-	get (): boolean {
-		return loadingModule().loading
-	},
-	set (b: boolean): void {
-		loadingModule().set_loading(b)
-	},
-})
+const loading = useLoading()
 const goOnlineInterval = ref(0)
 
 async function goOnline (): Promise<void> {

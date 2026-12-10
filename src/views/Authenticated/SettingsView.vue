@@ -21,17 +21,11 @@
 </template>
 
 <script setup lang='ts'>
+import { useLoading } from '@/composables/useLoading'
 import { fetch_authenticatedUser } from '@/services/fetch'
 
 const backupProcess = computed(() => twoFAModule().backupProcess)
-const loading = computed({
-	get (): boolean {
-		return loadingModule().loading
-	},
-	set (b: boolean): void {
-		loadingModule().set_loading(b)
-	},
-})
+const loading = useLoading()
 const setupProcessStarted = computed(() => twoFAModule().setupProcessStarted)
 const pageInit = ref(false)
 

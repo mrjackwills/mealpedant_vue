@@ -76,6 +76,7 @@ import useVuelidate from '@vuelidate/core'
 import { minLength, required } from '@vuelidate/validators'
 import { useRouter } from 'vue-router'
 import { useDisplay } from 'vuetify'
+import { useLoading } from '@/composables/useLoading'
 import { fetch_incognito } from '@/services/fetch'
 import { snackSuccess } from '@/services/snack'
 import { FrontEndRoutes } from '@/types/const_routes'
@@ -90,14 +91,7 @@ onBeforeUnmount(() => {
 const disabled = computed(() => twoFA_active.value && !user.value.token)
 const fontSize = computed(() => mdAndDown.value ? 'text-body-large' : 'text-headline-medium')
 
-const loading = computed({
-	get (): boolean {
-		return loadingModule().loading
-	},
-	set (b: boolean): void {
-		loadingModule().set_loading(b)
-	},
-})
+const loading = useLoading()
 const resetId = computed(() => resetPasswordModule().id)
 const twoFA_active = computed(() => resetPasswordModule().two_fa_active)
 const textFields = computed(() => [

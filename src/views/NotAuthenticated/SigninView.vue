@@ -107,19 +107,13 @@ import useVuelidate from '@vuelidate/core'
 import { email, required } from '@vuelidate/validators'
 import { useRouter } from 'vue-router'
 import { useDisplay } from 'vuetify'
+import { useLoading } from '@/composables/useLoading'
 import { fetch_authenticatedUser, fetch_incognito } from '@/services/fetch'
 import { HttpCode } from '@/types/const_http'
 import { FrontEndRoutes } from '@/types/const_routes'
 const { mdAndUp } = useDisplay()
 
-const loading = computed({
-	get (): boolean {
-		return loadingModule().loading
-	},
-	set (b: boolean): void {
-		loadingModule().set_loading(b)
-	},
-})
+const loading = useLoading()
 const pwa = computed(() => browserModule().pwa)
 const signin_disabled = computed(() => loading.value || v$.value.$invalid || (twoFARequired.value && !user.value.token))
 

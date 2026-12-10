@@ -186,6 +186,7 @@ import type { PV, TAdminSession, TAllUserInfo } from '@/types'
 import type { VDataTableRow } from 'vuetify/components/VDataTable'
 import { mdiChevronDown, mdiChevronUp, mdiClose } from '@mdi/js'
 import { useDisplay } from 'vuetify'
+import { useLoading } from '@/composables/useLoading'
 import { fetch_admin } from '@/services/fetch'
 import { snackError } from '@/services/snack'
 
@@ -236,14 +237,7 @@ onBeforeUnmount(() => {
 	drawerModule().set_disabled(false)
 })
 
-const loading = computed({
-	get (): boolean {
-		return loadingModule().loading
-	},
-	set (b: boolean): void {
-		loadingModule().set_loading(b)
-	},
-})
+const loading = useLoading()
 const registeredUsers = computed((): TAllUserInfo => adminModule().registeredUsers)
 
 // const expanded = ref([])

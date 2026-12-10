@@ -34,6 +34,7 @@
 <script setup lang='ts'>
 import type { PV, TAuthObject } from '@/types'
 import { mdiDeleteCircle } from '@mdi/js'
+import { useLoading } from '@/composables/useLoading'
 import { dialoger } from '@/services/dialog'
 import { fetch_authenticatedUser } from '@/services/fetch'
 import { snackSuccess } from '@/services/snack'
@@ -62,14 +63,7 @@ watch(arVal, () => {
 })
 
 const backupProcess = computed(() => twoFAModule().backupProcess)
-const loading = computed({
-	get (): boolean {
-		return loadingModule().loading
-	},
-	set (b: boolean): void {
-		loadingModule().set_loading(b)
-	},
-})
+const loading = useLoading()
 
 // TODO can refactor in here
 

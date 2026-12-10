@@ -276,6 +276,7 @@ import useVuelidate from '@vuelidate/core'
 import { required } from '@vuelidate/validators'
 import { useDisplay } from 'vuetify'
 import { VBtn } from 'vuetify/components'
+import { useLoading } from '@/composables/useLoading'
 import { dialoger } from '@/services/dialog'
 import { fetch_adminMeal, fetch_adminPhoto } from '@/services/fetch'
 import { snackError, snackSuccess } from '@/services/snack'
@@ -407,14 +408,7 @@ const categorySuggestions = computed(() => {
 	// return output.length === 1 && output[0] === meal.value.category.toUpperCase() ? [] : output;
 })
 
-const loading = computed({
-	get (): boolean {
-		return loadingModule().loading
-	},
-	set (b: boolean): void {
-		loadingModule().set_loading(b)
-	},
-})
+const loading = useLoading()
 
 function default_meal (): TMealDatePerson {
 	return {

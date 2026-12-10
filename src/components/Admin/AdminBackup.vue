@@ -70,6 +70,7 @@ import {
 	mdiFileStar,
 } from '@mdi/js'
 import { useDisplay } from 'vuetify'
+import { useLoading } from '@/composables/useLoading'
 import { fetch_admin } from '@/services/fetch'
 import { snackSuccess } from '@/services/snack'
 import { env } from '@/vanillaTS/env'
@@ -78,14 +79,7 @@ const { mdAndDown, smAndDown } = useDisplay()
 
 const backup = computed((): TBackup => adminModule().backup)
 
-const loading = computed({
-	get (): boolean {
-		return loadingModule().loading
-	},
-	set (b: boolean): void {
-		loadingModule().set_loading(b)
-	},
-})
+const loading = useLoading()
 
 const headers = [
 	{

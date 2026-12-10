@@ -117,6 +117,7 @@ import { mdiCached, mdiCellphoneInformation, mdiClose, mdiEye, mdiEyeOff, mdiLoc
 import useVuelidate from '@vuelidate/core'
 import { minLength, required } from '@vuelidate/validators'
 import { useDisplay } from 'vuetify'
+import { useLoading } from '@/composables/useLoading'
 import { fetch_authenticatedUser } from '@/services/fetch'
 import { snackSuccess } from '@/services/snack'
 import { PASSWORD_MIN_LENGTH } from '@/vanillaTS/globalConst'
@@ -139,14 +140,7 @@ const disabled = computed(() => v$.value.$invalid
 	: false)
 const headingSize = computed(() => mdAndDown.value ? 'text-headline-medium' : 'text-headline-large')
 
-const loading = computed({
-	get (): boolean {
-		return loadingModule().loading
-	},
-	set (b: boolean): void {
-		loadingModule().set_loading(b)
-	},
-})
+const loading = useLoading()
 const textFields = computed((): Array<TChangePassword> => {
 	return [
 		{

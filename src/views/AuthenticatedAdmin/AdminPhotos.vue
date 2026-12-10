@@ -237,6 +237,7 @@
 
 import { mdiImageSizeSelectActual, mdiImageSizeSelectLarge } from '@mdi/js'
 import { useDisplay } from 'vuetify'
+import { useLoading } from '@/composables/useLoading'
 import { fetch_admin } from '@/services/fetch'
 import { type PV, type TAdminPhoto, TPerson } from '@/types'
 import { FrontEndRoutes } from '@/types/const_routes'
@@ -265,14 +266,7 @@ const totals = computed(() => [
 	},
 ])
 
-const loading = computed({
-	get (): boolean {
-		return loadingModule().loading
-	},
-	set (b: boolean): void {
-		loadingModule().set_loading(b)
-	},
-})
+const loading = useLoading()
 
 onBeforeMount(async () => {
 	browserModule().set_pageTitle('All photos Meal')

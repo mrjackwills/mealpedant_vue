@@ -103,17 +103,11 @@ import AdminError from '@/components/Admin/AdminError.vue'
 import AdminLimit from '@/components/Admin/AdminLimit.vue'
 import AdminMemory from '@/components/Admin/AdminMemory.vue'
 import AdminRegisteredUsers from '@/components/Admin/AdminRegisteredUsers.vue'
+import { useLoading } from '@/composables/useLoading'
 import { fetch_admin } from '@/services/fetch'
 import { FrontEndRoutes } from '@/types/const_routes'
 
-const loading = computed({
-	get (): boolean {
-		return loadingModule().loading
-	},
-	set (b: boolean): void {
-		loadingModule().set_loading(b)
-	},
-})
+const loading = useLoading()
 const emailIcon = computed(() => showEmail.value ? mdiChevronUp : mdiChevronDown)
 const errorIcon = computed(() => showError.value ? mdiChevronUp : mdiChevronDown)
 const limitIcon = computed(() => showLimit.value ? mdiChevronUp : mdiChevronDown)

@@ -61,6 +61,7 @@
 import type { PV, TAuthObject, TServerStats, u } from '@/types'
 import { mdiRestartAlert } from '@mdi/js'
 import { useDisplay } from 'vuetify'
+import { useLoading } from '@/composables/useLoading'
 import { dialoger } from '@/services/dialog'
 import { fetch_admin } from '@/services/fetch'
 import { snackSuccess } from '@/services/snack'
@@ -71,14 +72,7 @@ onBeforeUnmount(() => {
 	clearTimeouts()
 })
 
-const loading = computed({
-	get (): boolean {
-		return loadingModule().loading
-	},
-	set (b: boolean): void {
-		loadingModule().set_loading(b)
-	},
-})
+const loading = useLoading()
 const memory = computed((): u<TServerStats> => adminModule().memory)
 
 const buttonArray = [

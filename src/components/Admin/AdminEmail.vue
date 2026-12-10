@@ -100,6 +100,7 @@ import type { PV, su } from '@/types'
 import { mdiClose, mdiCommentTextMultipleOutline, mdiCommentTextOutline, mdiEmail, mdiFormatTitle, mdiLink, mdiTagTextOutline } from '@mdi/js'
 import useVuelidate from '@vuelidate/core'
 import { minLength, required } from '@vuelidate/validators'
+import { useLoading } from '@/composables/useLoading'
 import { fetch_admin } from '@/services/fetch'
 import { snackSuccess } from '@/services/snack'
 
@@ -114,14 +115,7 @@ const computedSendIcon = computed(() => confirm.value ? mdiClose : mdiEmail)
 const computedSendtext = computed(() => confirm.value ? 'cancel' : 'send')
 const emailAddresses = computed(() => adminModule().email)
 
-const loading = computed({
-	get (): boolean {
-		return loadingModule().loading
-	},
-	set (b: boolean): void {
-		loadingModule().set_loading(b)
-	},
-})
+const loading = useLoading()
 
 const watcher_button_text = computed((): su => email.value.button_text)
 const watcher_title = computed((): su => email.value.title)
