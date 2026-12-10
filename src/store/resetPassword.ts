@@ -8,7 +8,7 @@ export const resetPasswordModule = defineStore(ModuleName.ResetPassword, {
 	state: () => ({
 		id: undefined as su,
 		two_fa_active: false,
-		two_fa_backup: 0,
+		two_fa_backup: false,
 	}),
 
 	actions: {
@@ -18,7 +18,7 @@ export const resetPasswordModule = defineStore(ModuleName.ResetPassword, {
 		set_two_fa_active (x: boolean) {
 			this.two_fa_active = x
 		},
-		set_two_fa_backup (x: number) {
+		set_two_fa_backup (x: boolean) {
 			this.two_fa_backup = x
 		},
 	},
