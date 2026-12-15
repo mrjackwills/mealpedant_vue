@@ -1,7 +1,7 @@
 <template>
 	<v-container class='' fluid>
 		<v-row class='justify-center' wrap>
-			<v-col cols='12' md='4' sm='8'>
+			<v-col cols='12' md='4'>
 				<v-form method='post' @submit.prevent>
 					<div v-for='(item, index) in textFields' :key='index'>
 						<v-expand-transition>
@@ -32,8 +32,8 @@
 						class='elevation-0 mr-4'
 						:color='loading || completed ? "" : "error"'
 						:disabled='loading || completed'
-						large
 						rounded
+						size='large'
 						:variant='loading || completed ? "outlined" : "flat"'
 						@click='cancel'
 					>
@@ -45,8 +45,8 @@
 						class='elevation-0'
 						:color='loading || v$.$invalid || completed ? "" : "secondary"'
 						:disabled='loading || v$.$invalid || completed'
-						large
 						rounded
+						size='large'
 						:variant='loading || v$.$invalid || completed ? "outlined" : "flat"'
 						@click='register'
 					>
@@ -74,19 +74,14 @@ import {
 } from '@mdi/js'
 import useVuelidate from '@vuelidate/core'
 import { email, minLength, required } from '@vuelidate/validators'
+import { useLoading } from '@/composables/useLoading'
 import { fetch_incognito } from '@/services/fetch'
 import { snackSuccess } from '@/services/snack'
 import { FrontEndRoutes } from '@/types/const_routes'
+import { PASSWORD_MIN_LENGTH } from '@/vanillaTS/globalConst'
 import { passwordCheck } from '@/vanillaTS/hibp'
 
-const loading = computed({
-	get (): boolean {
-		return loadingModule().loading
-	},
-	set (b: boolean): void {
-		loadingModule().set_loading(b)
-	},
-})
+const loading = useLoading()
 
 const password_visible = ref(false)
 
@@ -144,7 +139,7 @@ onMounted(() => {
 
 const router = useRouter()
 
-// On cancel button press, either go to base page, or meal page, depedning if meal page has already been visited
+// On cancel button press, either go to base page, or meal page, depending if meal page has already been visited
 async function cancel (): PV {
 	await (mealModule().meals_length > 0 ? router.push(FrontEndRoutes.MEALS) : router.push(FrontEndRoutes.BASE))
 }
@@ -204,7 +199,7 @@ const rules = {
 	invite: { required },
 	password: {
 		required,
-		minLen: minLength(12),
+		minLen: minLength(PASSWORD_MIN_LENGTH),
 	},
 }
 const v$ = useVuelidate(rules, user, { $externalResults: externalErrors })

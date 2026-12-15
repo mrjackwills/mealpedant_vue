@@ -53,12 +53,13 @@ export type TPhoto = Record<'o' | 'c', string>
 export type TPhotoLong = Record<'original' | 'converted', string>
 
 export type TUserInfo = {
-	timestamp: Date
+	timestamp: string
 	login_attempt_number?: number
 }
 & Record<'full_name' | 'email' | 'user_creation_ip', string>
 & Record<'active' | 'admin' | 'two_fa_active', boolean>
-& Partial<Record<'password_reset_id' | 'password_reset_creation_ip' | 'login_ip' | 'user_agent_string' | 'reset_string' | 'login_date' | 'password_reset_date', string>>
+& Partial<Record<'password_reset_creation_ip' | 'login_ip' | 'user_agent_string' | 'reset_string' | 'login_date' | 'password_reset_date', string>>
+& { password_reset_id?: number }
 & Partial<Record<'password_reset_consumed' | 'login_success', boolean>>
 
 export type TAdminPatch = {
@@ -74,9 +75,10 @@ export type TCategoryTableDate = {
 export type TMealPatch = {
 	meal: TMealDatePerson
 	original_date: string
+	original_person: TPersonVal
 }
 
-type TBaseMeal = Record<'date' | 'category' | 'description', string> & Record<TMealVariant, boolean> & { person: u<TPersonVal> }
+type TBaseMeal = Record<'date' | 'category' | 'description', string> & Record<TMealVariantVal, boolean> & { person: u<TPersonVal> }
 
 export type TMealDatePerson = TBaseMeal & Record<'photo_original' | 'photo_converted', string | undefined>
 
@@ -120,7 +122,7 @@ export type TLimit = Array<{
 
 export type TAllUserInfo = Array<TUserInfo>
 
-export type TAdminSession = Record<'user_agent' | 'ip' | 'login_date' | 'end_date' | 'ulid' | 'current', string>
+export type TAdminSession = Record<'user_agent' | 'ip' | 'login_date' | 'end_date' | 'ulid', string> & Record<'current', boolean>
 
 export type TConfirmFunction = (authentication: TAuthObject) => Promise<void>
 
@@ -133,7 +135,14 @@ export type TButtonText = 'confirm' | 'disable' | 'remove' | 'refresh' | 'restar
 
 export type TDialogTitle = 'Remove Backup Codes' | 'Disable Two-Factor Authentication' | 'Confirm' | 'Restart Server' | 'Delete Meal' | 'Update Meal'
 
-export type TMealVariant = 'restaurant' | 'takeaway' | 'vegetarian'
+export const TMealVariant = {
+	RESTAURANT: 'restaurant',
+	TAKEAWAY: 'takeaway',
+	VEGETARIAN: 'vegetarian',
+} as const
+
+// The union of the variant values, for the places that use the type
+export type TMealVariantVal = (typeof TMealVariant)[keyof typeof TMealVariant]
 
 export type TChangePassword = Record<'autocomplete' | 'icon' | 'label' | 'type' | 'appendIcon', string>
   & { model: 'current_password' | 'new_password' }
@@ -146,7 +155,7 @@ export type TLogs = {
 }
 
 export type TCategoryTotals = Array<{
-	variant: TMealVariant
+	variant: TMealVariantVal
 	q: {
 
 		Dave: number
@@ -154,12 +163,9 @@ export type TCategoryTotals = Array<{
 	}
 }>
 
-export type TFilterClick = 'removePhotos' | 'removeDisabled' | 'removeJack' | 'removeDave' | 'reset'
-export type TFilterDisabled = 'photoDisabled' | 'personDisabled' | 'original'
-
 type TFetchStatus = { status: (typeof HttpCode)[keyof typeof HttpCode] }
 
-export type TSigninBody = { response: { twoFABackup: boolean } }
+export type TSigninBody = { response: { two_fa_backup: boolean } }
 export type TSigninResponse = TSigninBody & TFetchStatus
 
 export type TAdminFetchNames = 'backup' | 'limit' | 'email' | 'user' | 'memory' | 'error'
@@ -246,20 +252,18 @@ export type c_PersonPhoto = {
 }
 
 export type search_by = {
-	category_id: number
+	category_ids: Array<number>
 	end_date: string
 	include_dave: boolean
 	include_jack: boolean
-	include_restaurant: boolean
-	include_takeaway: boolean
-	include_vegetarian: boolean
 	only_photos: boolean
 	start_date: string
 	term: string
+	variants: Array<TMealVariantVal>
 }
 
 export type c_search_by = {
-	c?: number
+	c?: number | Array<number>
 	d?: number
 	e?: string
 	j?: number
@@ -274,6 +278,7 @@ export type c_search_by = {
 export type MealHistoryValue = {
 	filtered_meal_descriptions: Map<number, string>
 	filtered_meal_categories: Map<number, string>
-	filtered_meal_variants: Set<TMealVariant>
+	filtered_categories_available: Set<number>
+	filtered_variants_available: Set<TMealVariantVal>
 	filtered_date_meals: Array<DateMeal>
 }

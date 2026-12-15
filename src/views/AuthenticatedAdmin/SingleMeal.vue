@@ -1,7 +1,7 @@
 <template>
 	<v-container v-if='dataReady' class='' fluid>
 		<v-row class='justify-center' density='compact'>
-			<v-col cols='12' lg='8' sm='10'>
+			<v-col cols='12' lg='8' md='10'>
 				<v-row class='ma-0 pa-0' :class='justify'>
 
 					<!-- Date -->
@@ -22,6 +22,7 @@
 										<v-date-picker
 											v-model='mealDate'
 											first-day-of-week='1'
+											:max='todayDateString()'
 											:min='genesisDateString()'
 										/>
 									</v-menu>
@@ -156,9 +157,9 @@
 										<v-img alt='A photograph of a meal' contain max-height='40vh' :src='imageUrl' />
 									</v-col>
 
-									<v-col v-if='imageUrl' class='ma-0 pa-0 text-center mt-2' cols='12'>
+									<v-col v-if='originalPhotoUrl' class='ma-0 pa-0 text-center mt-2' cols='12'>
 										<v-chip class=''>
-											<a :href='env.gen_photo_url(meal.photo_original)' target='_blank'>
+											<a :href='originalPhotoUrl' target='_blank'>
 												<v-icon class='mr-2' color='white' :icon='mdiCamera' />
 												<span class='text-white'>see original</span>
 											</a>
@@ -176,7 +177,7 @@
 									density='compact'
 									:disabled='completed || loading || !meal.person || !meal.date'
 									label='select image'
-									:prepend-icon='``'
+									prepend-icon=''
 									:prepend-inner-icon='mdiAttachment'
 									variant='outlined'
 									@change='fileInserted'
@@ -188,7 +189,6 @@
 									:append-inner-icon='meal.photo_original ? mdiClose : ""'
 									class='ma-0 pa-0 text-body-small'
 									density='compact'
-									:prepend-icon='``'
 									:prepend-inner-icon='mdiAttachment'
 									variant='outlined'
 									@click:append-inner='clear'
@@ -212,8 +212,8 @@
 									class='elevation-0 text-black'
 									color='mealtype'
 									:disabled='loading || v$.$invalid'
-									large
 									rounded
+									size='large'
 									@click='deleteMeal'
 								>
 									<ButtonIcon color='black' :icon='mdiDeleteOutline' />
@@ -230,10 +230,9 @@
 									:block='smAndDown'
 									class='elevation-0'
 									color='error'
-									dark
 									:disabled='loading'
-									large
 									rounded
+									size='large'
 									@click='cancel'
 								>
 									<ButtonIcon :icon='mdiClose' />
@@ -251,10 +250,9 @@
 									:block='smAndDown'
 									class='elevation-0'
 									:color='submit_color'
-									dark
 									:disabled='submit_disabled'
-									large
 									rounded
+									size='large'
 									:variant='submit_variant'
 									@click='submit'
 								>
@@ -272,16 +270,17 @@
 </template>
 
 <script setup lang='ts'>
-import type { PV, TAuthObject, TMealDatePerson, TMealPatch, u } from '@/types'
+import type { PV, TAuthObject, TMealDatePerson, TMealPatch, TPersonVal, u } from '@/types'
 import { mdiAttachment, mdiCalendar, mdiCamera, mdiClose, mdiCloudUpload, mdiDatabaseEdit, mdiDeleteOutline, mdiFormatListBulletedType, mdiMessageText, mdiPlusCircle, mdiRestore } from '@mdi/js'
 import useVuelidate from '@vuelidate/core'
 import { required } from '@vuelidate/validators'
 import { useDisplay } from 'vuetify'
 import { VBtn } from 'vuetify/components'
+import { useLoading } from '@/composables/useLoading'
 import { dialoger } from '@/services/dialog'
 import { fetch_adminMeal, fetch_adminPhoto } from '@/services/fetch'
 import { snackError, snackSuccess } from '@/services/snack'
-import { TPerson } from '@/types'
+import { TMealVariant, TPerson } from '@/types'
 import { FrontEndRoutes } from '@/types/const_routes'
 import { env } from '@/vanillaTS/env'
 import { convert_date, genesisDateString, todayDateString } from '@/vanillaTS/helpers'
@@ -293,7 +292,7 @@ const route = useRoute()
 onBeforeUnmount(async () => {
 	adminModule().set_date('')
 	adminModule().set_person(undefined)
-	if (!completed.value && meal.value.photo_converted && meal.value.photo_original) await clear()
+	if (!completed.value) await deleteUploadedPhoto()
 })
 
 const justify = computed(() => {
@@ -332,6 +331,7 @@ function gen_update_meal (): TMealPatch {
 
 		},
 		original_date: original_date.value,
+		original_person: original_person.value,
 	}
 	if (meal.value.photo_converted) output.meal.photo_converted = meal.value.photo_converted
 	if (meal.value.photo_original) output.meal.photo_original = meal.value.photo_original
@@ -360,7 +360,13 @@ onBeforeMount(async () => {
 		})
 		if (validated) {
 			original_date.value = validated.date
-			editMealHasPhoto.value = validated.photo_original ? true : false
+			original_person.value = person
+			if (validated.photo_original && validated.photo_converted) {
+				savedPhoto.value = {
+					original: validated.photo_original,
+					converted: validated.photo_converted,
+				}
+			}
 			meal_from_validated(validated)
 			imageUrl.value = validated.photo_converted ? env.gen_photo_url(validated.photo_converted) : ''
 			const browserStore = browserModule()
@@ -371,10 +377,7 @@ onBeforeMount(async () => {
 			await router.push(FrontEndRoutes.MEALS)
 		}
 	}
-	if (editMeal.value) {
-		browserModule().set_pageTitle('Edit Meal')
-		browserModule().set_description('Meal Pedant - Edit an existing meal')
-	} else {
+	if (!editMeal.value) {
 		browserModule().set_pageTitle('Add Meal')
 		browserModule().set_description('Meal Pedant - Add a new meal')
 	}
@@ -412,14 +415,7 @@ const categorySuggestions = computed(() => {
 	// return output.length === 1 && output[0] === meal.value.category.toUpperCase() ? [] : output;
 })
 
-const loading = computed({
-	get (): boolean {
-		return loadingModule().loading
-	},
-	set (b: boolean): void {
-		loadingModule().set_loading(b)
-	},
-})
+const loading = useLoading()
 
 function default_meal (): TMealDatePerson {
 	return {
@@ -438,13 +434,16 @@ function default_meal (): TMealDatePerson {
 const meal = ref(default_meal())
 const completed = ref(false)
 const dataReady = ref(false)
-const editMealHasPhoto = ref(false)
+const savedPhoto = ref<{ original: string, converted: string } | undefined>(undefined)
+const uploadedPhoto = ref<{ original: string, converted: string } | undefined>(undefined)
 const imageToUpload = ref(undefined as File | undefined)
 const imageUrl = ref('')
+const originalPhotoUrl = computed(() => meal.value.photo_original ? env.gen_photo_url(meal.value.photo_original) : '')
 const original_date = ref('')
+const original_person = ref<TPersonVal>(TPerson.JACK)
 const editMeal = ref(false)
 const showDate = ref(false)
-const mealDate = ref(undefined as u<string>)
+const mealDate = ref(undefined as u<Date>)
 
 const descriptionError = ref(false)
 watch(meal, (i: TMealDatePerson) => {
@@ -452,31 +451,34 @@ watch(meal, (i: TMealDatePerson) => {
 	i.description = i.description.trimStart()
 }, { deep: true })
 
-watch(mealDate, (i: u<string>) => {
+watch(mealDate, (i: u<Date>) => {
 	if (i) {
-		meal.value.date = convert_date(String(i))
+		meal.value.date = convert_date(i)
 		showDate.value = false
 	}
 })
 
-const mealVariants = ['restaurant' as const, 'takeaway' as const, 'vegetarian' as const]
+const mealVariants = [TMealVariant.RESTAURANT, TMealVariant.TAKEAWAY, TMealVariant.VEGETARIAN]
 
 // Remove any uploaded photos, go back to meals back
 async function cancel (): PV {
 	await router.push(FrontEndRoutes.MEALS)
 }
 
-// When image removed from file input, send a request to delete file from sever
+// Delete an uploaded photo that was never saved to a meal
+async function deleteUploadedPhoto (): PV {
+	const photo = uploadedPhoto.value
+	if (!photo) return
+	uploadedPhoto.value = undefined
+	if (savedPhoto.value && savedPhoto.value.original === photo.original && savedPhoto.value.converted === photo.converted) return
+	await fetch_adminPhoto.photo_delete(photo)
+}
+
+// When image removed from file input, delete unsaved uploads and clear local state
 async function clear (): PV {
 	try {
 		loading.value = true
-		if (!meal.value.photo_original || !meal.value.photo_converted) return
-		if (!editMealHasPhoto.value) {
-			await fetch_adminPhoto.photo_delete({
-				original: meal.value.photo_original,
-				converted: meal.value.photo_converted,
-			})
-		}
+		await deleteUploadedPhoto()
 	} finally {
 		meal.value.photo_converted = ''
 		meal.value.photo_original = ''
@@ -504,7 +506,7 @@ async function deleteMeal_confirm (authObject: TAuthObject): PV {
 	loading.value = true
 	if (!meal.value || !meal.value.person) return
 	const success = await fetch_adminMeal.meal_delete({
-		person: meal.value.person,
+		person: original_person.value,
 		date: original_date.value,
 		auth: authObject,
 	})
@@ -514,6 +516,8 @@ async function deleteMeal_confirm (authObject: TAuthObject): PV {
 			type: 'success',
 			icon: mdiDeleteOutline,
 		})
+		await deleteUploadedPhoto()
+		completed.value = true
 		mealModule().clear_all_filters()
 		await router.push(FrontEndRoutes.MEALS)
 	}
@@ -540,8 +544,13 @@ async function fileInserted (): PV {
 
 		const response = await fetch_adminPhoto.photo_post(data)
 		if (response) {
-			[meal.value.photo_original, meal.value.photo_converted] = [response.original, response.converted]
-			imageUrl.value = env.gen_photo_url(meal.value.photo_converted)
+			uploadedPhoto.value = {
+				original: response.original,
+				converted: response.converted,
+			}
+			meal.value.photo_original = response.original
+			meal.value.photo_converted = response.converted
+			imageUrl.value = env.gen_photo_url(response.converted)
 		}
 	} finally {
 		imageToUpload.value = undefined
@@ -631,7 +640,9 @@ function previous (): void {
 	if (meal.value.date) {
 		const d = new Date(meal.value.date)
 		d.setDate(d.getDate() - 1)
-		meal.value.date = d.toISOString().slice(0, 10)
+		const newDate = d.toISOString().slice(0, 10)
+		if (newDate < genesisDateString()) return
+		meal.value.date = newDate
 	}
 }
 

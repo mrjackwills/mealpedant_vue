@@ -18,6 +18,7 @@ export const userModule = defineStore(ModuleName.User, {
 			this.authenticated = b
 			mealStorage.delete()
 			mealViewModule().$reset()
+			mealModule().clear_search_history()
 			mealModule().$reset()
 		},
 
@@ -35,21 +36,23 @@ export const userModule = defineStore(ModuleName.User, {
 		},
 
 		clientSideSignout (): void {
-			loadingModule().set_loading(true)
 			fetch_authenticatedUser.signout_post()
+			loadingModule().set_loading(true)
 			this.authenticated = false
 			adminModule().$reset()
 			snackbarModule().$reset()
+			dialogModule().$reset()
 			drawerModule().$reset()
 			resetPasswordModule().$reset()
 			this.clear_email_admin()
 			infobarModule().$reset()
 			mealViewModule().$reset()
+			mealModule().clear_search_history()
 			mealModule().$reset()
 			twoFAModule().$reset()
 			mealStorage.delete()
+			loadingModule().$reset()
 			router.push(FrontEndRoutes.BASE)
-			loadingModule().set_loading(false)
 		},
 	},
 

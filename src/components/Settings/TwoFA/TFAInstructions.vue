@@ -10,7 +10,7 @@
 				<v-col v-for='(item, index) of appLinks' :key='index' class='' cols='auto'>
 					<a :href='item.href' rel='noopener noreferrer' target='_blank'>
 						<v-btn rounded variant='flat'>
-							<v-icon>{{ item.icon }}</v-icon>
+							<v-icon :icon='item.icon' />
 							{{ item.platform }}
 						</v-btn>
 					</a>
@@ -102,7 +102,7 @@ onBeforeUnmount(() => {
 
 const secret = computed(() => twoFAModule().secret)
 const email = computed(() => userModule().email)
-const qrCode = computed(() => `otpauth://totp/mealpedant:${email.value}?secret=${secret.value}&issuer=mealpedant&digits=6&period=30`)
+const qrCode = computed(() => `otpauth://totp/mealpedant:${encodeURIComponent(email.value)}?secret=${secret.value}&issuer=mealpedant&digits=6&period=30`)
 const size = computed(() => mdAndUp.value ? 200 : 125)
 
 const errorMessage = ref(undefined as su)

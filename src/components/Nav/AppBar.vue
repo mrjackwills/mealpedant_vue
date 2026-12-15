@@ -17,21 +17,21 @@
 			<router-link class='text-white' :to='FrontEndRoutes.MEALS'>
 				<span class='font-weight-bold unselectable' :class='navTitleFontSize'>Meal Pedant</span>
 
-				<section v-if='!mobile' class='mx-1'>
+				<section v-if='!smAndDown' class='mx-1'>
 					<span class='font-weight-light font-italic tag-line text-body-large'>"A meticulous daily log of
 						ingestion"</span>
 				</section>
 			</router-link>
 		</v-toolbar-title>
 
-		<v-toolbar-items v-if='!authed && !mobile' class=''>
+		<v-toolbar-items v-if='!authed && !smAndDown' class=''>
 			<v-btn v-for='(item, index) in registerLinks' :key='`${index}`' class='cl' :to='item.route'>
 				<v-icon class='mr-1' :icon='item.icon' size='small' />
 				{{ item.text }}
 			</v-btn>
 		</v-toolbar-items>
 
-		<v-toolbar-items v-if='authed && !mobile' class=''>
+		<v-toolbar-items v-if='authed && !smAndDown' class=''>
 			<v-row class='align-center unselectable'>
 				<v-col class='cl' cols='auto mr-6'>
 					<router-link :to='FrontEndRoutes.SETTINGS'>
@@ -43,10 +43,10 @@
 			</v-row>
 		</v-toolbar-items>
 
-		<v-toolbar-items v-if='mobile' class='mr-xs-4'>
+		<v-toolbar-items v-if='smAndDown' class='mr-xs-4'>
 			<v-row class='justify-center align-center' density='compact'>
 				<v-col class='mr-2' cols='auto'>
-					<v-icon class='' :icon='mdiMenu' large @click='drawer = !drawer' />
+					<v-icon class='' :icon='mdiMenu' size='large' @click='drawer = !drawer' />
 				</v-col>
 			</v-row>
 		</v-toolbar-items>
@@ -54,7 +54,6 @@
 		<template v-if='!online' #extension>
 			<v-row
 				class='ma-0 pa-0 justify-end'
-				:class='alert_class'
 				density='compact'
 			>
 				<v-col class='ma-0 pa-0' cols='12'>
@@ -82,14 +81,6 @@ import { registerLinks } from '@/vanillaTS/globalConst'
 
 const { smAndDown } = useDisplay()
 
-const alert_class = computed((): string => {
-	return smAndDown.value ? 'alert-bottom' : 'alert-top'
-})
-
-const mobile = computed((): boolean => {
-	return smAndDown.value
-})
-
 const drawer = computed({
 	get (): boolean {
 		return drawerModule().open
@@ -102,8 +93,8 @@ const drawer = computed({
 const online = computed(() => browserModule().online)
 const authed = computed(() => userModule().authenticated)
 const loading = computed(() => loadingModule().loading)
-const navTitleFontSize = computed(() => mobile.value ? 'text-headline-medium' : 'text-headline-large')
-const toolbarHeight = computed(() => mobile.value ? 56 : 80)
+const navTitleFontSize = computed(() => smAndDown.value ? 'text-headline-medium' : 'text-headline-large')
+const toolbarHeight = computed(() => smAndDown.value ? 56 : 80)
 const userEmail = computed(() => userModule().email)
 
 </script>

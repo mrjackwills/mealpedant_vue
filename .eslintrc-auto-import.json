@@ -18,7 +18,6 @@
     "Slots": true,
     "VNode": true,
     "WritableComputedRef": true,
-    "actions": true,
     "adminModule": true,
     "browserModule": true,
     "computed": true,

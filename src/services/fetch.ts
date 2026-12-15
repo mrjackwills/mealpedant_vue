@@ -71,6 +71,9 @@ async function fetchRequest (
 		if (error instanceof HttpError) {
 			throw error
 		}
+		if ((error as Error)?.name === 'AbortError') {
+			throw new Error('timeout', { cause: error })
+		}
 		throw new Error('offline', { cause: error })
 	} finally {
 		clearTimeout(timeoutId)
@@ -137,6 +140,11 @@ function wrap (fn: any, _context: ClassMethodDecoratorContext) {
 		} catch (error) {
 			loadingModule().set_loading(false)
 			const e = error as HttpError
+
+			if (e.message === 'timeout') {
+				snackError({ message: 'request timed out, please try again' })
+				return
+			}
 
 			if (e.message === 'offline') {
 				const BrowserStore = browserModule()
@@ -372,7 +380,7 @@ class Admin {
 	}
 
 	@wrap
-	@isAuthenticated
+	@isAdmin
 	async cache_delete (): types.PV {
 		await baseFetch.delete(`${this.#url}/cache`)
 	}
@@ -473,6 +481,7 @@ class Admin {
 		return true
 	}
 
+	@wrap
 	async admin_get (): types.PV {
 		await baseFetch.get(`${this.#url}`)
 	}

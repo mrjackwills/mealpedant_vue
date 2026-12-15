@@ -7,7 +7,7 @@
 		:height
 		hide-default-footer
 		hover
-		item-key='name'
+		item-value='category_id'
 		:items='tableData'
 		no-data-text=''
 	>
@@ -47,14 +47,14 @@
 							class='ma-0 pa-0 font-italic mono-num'
 							cols='6'
 						>
-							{{ percentages(item.t, total_meals) }}%
+							<!-- prior: {{ percentages(item.t, total_meals) }}% -->
+							{{ percentages(item.t, total_meals_visible) }}%
 						</v-col>
 					</v-row>
 
 				</v-col>
 
 				<v-col
-					v-if='authenticated ? show_dave && show_jack : true'
 					class='ma-0 pa-0'
 					:cols='authenticated ? "6" : "8"'
 				>
@@ -62,11 +62,11 @@
 					<v-row class='ma-0 pa-0 justify-center'>
 						<v-col v-if='authenticated' class='ma-0 pa-0 text-primary' cols='12'>
 							<v-row class='ma-0 pa-0 justify-space-around'>
-								<v-col class='ma-0 pa-0 font-weight-bold text-right mono-num'>
+								<v-col class='ma-0 pa-0 font-weight-bold text-right mono-num' :class='{ np: !show_dave }'>
 									{{ item.d }}
 								</v-col>
 
-								<v-col v-tooltip:top='"% split"' class='ma-0 pa-0 font-italic mono-num'>
+								<v-col v-tooltip:top='"% split"' class='ma-0 pa-0 font-italic mono-num' :class='{ np: !show_dave }'>
 									<span>{{ percentages(item.d, item.t) }}% </span>
 								</v-col>
 							</v-row>
@@ -74,19 +74,21 @@
 
 						<v-col class='ma-0 pa-0 text-secondary' cols='12'>
 							<v-row class='ma-0 pa-0 justify-space-around'>
-								<v-col class='ma-0 pa-0 font-weight-bold text-right mono-num'>
+								<v-col class='ma-0 pa-0 font-weight-bold text-right mono-num' :class='{ np: !show_jack }'>
 									{{ item.j }}
 								</v-col>
 
 								<v-col
 									v-tooltip:top='authenticated ? "% split" : "% all meals"'
 									class='ma-0 pa-0 font-italic mono-num'
+									:class='{ np: !show_jack }'
 								>
 									<span v-if='authenticated'>
 										{{ percentages(item.j, item.t) }}% </span>
 
 									<span v-else>
-										{{ percentages(item.j, originalLength) }}%
+										<!-- prior: {{ percentages(item.j, originalLength) }}% -->
+										{{ percentages(item.j, total_meals) }}%
 									</span>
 								</v-col>
 							</v-row>
@@ -160,17 +162,17 @@ import { mdiArrowCollapseDown, mdiArrowCollapseUp } from '@mdi/js'
 import { useDisplay } from 'vuetify'
 import { formatCategoryName, percentages } from '@/vanillaTS/helpers'
 
-const { smAndDown, platform } = useDisplay()
+const { smAndDown } = useDisplay()
 
 const table = ref()
 const scroll_up_disabled = ref(false)
 const scroll_down_disabled = ref(false)
-const density = computed(() => authenticated.value ? (platform.value.firefox ? 'compact' : 'comfortable') : 'compact')
+defineProps<{ density: 'comfortable' | 'compact' }>()
 const first_id = computed(() => tableData.value[0]?.category_id)
 const last_id = computed(() => tableData.value.at(-1)?.category_id)
 
 const justify = computed(() => {
-	const suffix = authenticated.value && show_jack.value && show_dave.value ? 'start' : 'end'
+	const suffix = authenticated.value ? 'start' : 'end'
 	return `justify-${suffix}`
 })
 
@@ -180,16 +182,19 @@ function onIntersect (visible: boolean, category_id: number): void {
 }
 
 function scrollTableStart (): void {
+	if (!table.value) return
 	scroll_up_disabled.value = true
 	scroll_down_disabled.value = false
 	table.value.scrollToIndex(0)
 }
 
 function scrollTableEnd (): void {
+	if (!table.value || tableData.value.length === 0) return
+	const lastIndex = tableData.value.length - 1
 	scroll_down_disabled.value = true
 	scroll_up_disabled.value = false
-	table.value.scrollToIndex(tableData.value.length - 1)
-	setTimeout(() => table.value.scrollToIndex(tableData.value.length - 1), 1)
+	table.value.scrollToIndex(lastIndex)
+	setTimeout(() => table.value?.scrollToIndex(lastIndex), 1)
 }
 
 const mealStore = mealModule()
@@ -199,7 +204,9 @@ const height = computed((): string => {
 })
 
 const authenticated = computed(() => userModule().authenticated)
-const total_meals = computed(() => mealStore.get_total_meals_visible())
+const total_meals = computed(() => mealStore.get_total_meals())
+// prior: const total_meals = computed(() => mealStore.get_total_meals_visible())
+const total_meals_visible = computed(() => mealStore.get_total_meals_visible())
 const has_filter = computed(() => mealStore.is_filtered)
 const show_dave = computed(() => mealStore.show_dave)
 const show_jack = computed(() => mealStore.show_jack)
@@ -241,7 +248,7 @@ const tableData = computed((): Array<TCategoryTableDate> => {
 	return Array.from(data.values()).toSorted((a, b) => b.t - a.t)
 })
 
-const originalLength = computed(() => mealStore.date_meals.length)
+// prior: const originalLength = computed(() => mealStore.date_meals.length)
 
 const headers = [
 	{
@@ -265,5 +272,9 @@ const headers = [
 <style>
 th{
 	height: 50%!important;
+}
+
+.np {
+	text-decoration: line-through;
 }
 </style>

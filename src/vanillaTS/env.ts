@@ -1,5 +1,3 @@
-import type { su } from '@/types'
-
 class Env {
 	readonly #app_version = String(import.meta.env.VERSION)
 
@@ -32,7 +30,7 @@ class Env {
 	}
 
 	// / Generate a url for a given photoname
-	gen_photo_url (photoname: su): string {
+	gen_photo_url (photoname: string): string {
 		return `${this.domain_static}/photo/${photoname}`
 	}
 }

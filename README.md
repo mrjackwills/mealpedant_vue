@@ -70,9 +70,5 @@ Use docker dev container (found in ./.devcontainer)
 
 
 ## Build step
-
-```node build```
-	
- or
  
  ```npm run build```

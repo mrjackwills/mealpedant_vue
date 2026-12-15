@@ -23,7 +23,7 @@ const pwaOptions: Partial<VitePWAOptions> = {
 		short_name: 'MealPedant',
 		theme_color: '#212121',
 		background_color: '#929892',
-		id: process.env.npm_package_version,
+		id: '/',
 		icons: [
 			{
 				src: 'img/icons/android-chrome-192x192.png',
@@ -39,6 +39,30 @@ const pwaOptions: Partial<VitePWAOptions> = {
 		],
 	},
 }
+
+// This is annoying
+const stores = {
+	admin: ['adminModule'],
+	browser: ['browserModule'],
+	dialog: ['dialogModule'],
+	drawer: ['drawerModule'],
+	infobar: ['infobarModule'],
+	loading: ['loadingModule'],
+	meal: ['mealModule'],
+	mealStorage: ['mealStorage'],
+	mealView: ['mealViewModule'],
+	resetPassword: ['resetPasswordModule'],
+	snackbar: ['snackbarModule'],
+	twoFA: ['twoFAModule'],
+	user: ['userModule'],
+} as const
+
+const storeImports = Object.fromEntries(
+	Object.entries(stores).map(([store, names]) => [
+		`@/store/${store}`,
+		[...names],
+	]),
+)
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -57,10 +81,10 @@ export default defineConfig({
 			imports: [
 				'vue',
 				'vue-router',
+				storeImports,
 			],
 			dts: 'src/auto-imports.d.ts',
 			eslintrc: { enabled: true },
-			dirs: ['src/store'],
 			vueTemplate: false,
 		}),
 		Unfonts({

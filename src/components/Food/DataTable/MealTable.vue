@@ -46,25 +46,35 @@
 			</tr>
 		</template>
 
+		<template #colgroup='{ columns }'>
+			<colgroup>
+				<col
+					v-for='column in columns'
+					:key='`col-${column.key}`'
+					:style='{ width: column.width }'
+				>
+			</colgroup>
+		</template>
+
 		<template #[`item.date`]='{ item }'>
 			<v-row
 				v-intersect='(entries: boolean) => onIntersect(entries, item.date)'
 				class='ma-0 pa-0 text-red-lighten-4 justify-start align-start'
 				density='compact'
 			>
-				<v-col class='pa-0 ma-0 ml-1' :class='computedDateFont' cols='12' density='compact'>
+				<v-col class='pa-0 ma-0 ml-1' :class='computedDateFont' cols='12'>
 					{{ filteredDay(item.date) }}
 				</v-col>
 
-				<v-col class='pa-0 ma-0 ml-1 mt-n2' :class='computedDateFont' cols='12' density='compact'>
+				<v-col class='pa-0 ma-0 ml-1 mt-n2' :class='computedDateFont' cols='12'>
 					{{ filteredDate(item.date) }}
 				</v-col>
 
-				<v-col class='pa-0 ma-0 ml-1 mt-n2' :class='computedDateFont' cols='12' density='compact'>
+				<v-col class='pa-0 ma-0 ml-1 mt-n2' :class='computedDateFont' cols='12'>
 					{{ filteredYear(item.date) }}
 				</v-col>
 
-				<v-col class='pa-0 ma-0 ml-1 mt-n2 mb-2' :class='computedDateFont' cols='12' density='compact'>
+				<v-col class='pa-0 ma-0 ml-1 mt-n2 mb-2' :class='computedDateFont' cols='12'>
 					day: {{ filteredDayNumber(item.date) }}
 				</v-col>
 			</v-row>
@@ -177,7 +187,7 @@ import { useElementSize } from '@vueuse/core'
 import { useDisplay, useLayout } from 'vuetify'
 import { VRow } from 'vuetify/components'
 import { type DateMeal, TPerson } from '@/types'
-import { days, genesisDate, months } from '@/vanillaTS/globalConst'
+import { days, genesisDate, months, TABLE_HEIGHT_MIN } from '@/vanillaTS/globalConst'
 import { percentages } from '@/vanillaTS/helpers'
 const { smAndDown, mdAndDown } = useDisplay()
 const mealStore = mealModule()
@@ -198,16 +208,19 @@ function onIntersect (visible: boolean, date: string): void {
 const table = ref()
 
 function scrollTableStart (): void {
+	if (!table.value) return
 	scroll_up_disabled.value = true
 	scroll_down_disabled.value = false
 	table.value.scrollToIndex(0)
 }
 
 function scrollTableEnd (): void {
+	if (!table.value || tableData.value.length === 0) return
+	const lastIndex = tableData.value.length - 1
 	scroll_down_disabled.value = true
 	scroll_up_disabled.value = false
-	table.value.scrollToIndex(tableData.value.length - 1)
-	setTimeout(() => table.value.scrollToIndex(tableData.value.length - 1), 1)
+	table.value.scrollToIndex(lastIndex)
+	setTimeout(() => table.value?.scrollToIndex(lastIndex), 1)
 }
 
 const b64 = computed(() => mealStore.filter_b64)
@@ -236,8 +249,8 @@ watch(() => props.slotHeight, () => {
 // Calculate the table height based on inner window height, table location, and footer size
 function calc_table_height (): void {
 	const suffix = 1.45
-	const new_size = window.innerHeight - props.slotHeight - footer_height() * suffix - header_height() * suffix - infobar_height.value
-	if (new_size > size.value) mealViewModule().set_table_height(new_size)
+	const new_size = Math.max(window.innerHeight - props.slotHeight - footer_height() * suffix - header_height() * suffix - infobar_height.value, TABLE_HEIGHT_MIN)
+	if (new_size !== size.value) mealViewModule().set_table_height(new_size)
 }
 
 const computedDateFont = computed(() => mdAndDown.value ? 'smallesttext' : 'smalltext')
@@ -248,22 +261,25 @@ const filteredDays = computed(() => mealStore.filtered_date_meals.length)
 
 const authenticated = computed(() => userModule().authenticated)
 const headers = computed(() => {
+	const date_width = mdAndDown.value ? 20 : 10
+	const person_width = show_dave.value && show_jack.value ? (100 - date_width) / 2 : 100 - date_width
+
 	const headers = [{
 		align: 'start' as const,
 		class: '',
 		sortable: true,
 		title: 'Date',
 		key: 'date',
-		width: '10%',
+		width: `${date_width}%`,
 	}]
+
 	if (show_dave.value) headers.push({
 		align: 'start' as const,
 		class: 'dave-header',
 		sortable: false,
 		title: TPerson.DAVE,
 		key: TPerson.DAVE,
-		width: show_jack.value ? '45%' : '90%',
-
+		width: `${person_width}%`,
 	})
 
 	if (show_jack.value) headers.push({
@@ -272,8 +288,9 @@ const headers = computed(() => {
 		sortable: false,
 		title: TPerson.JACK,
 		key: TPerson.JACK,
-		width: show_dave.value ? '45%' : '90%',
+		width: `${person_width}%`,
 	})
+
 	return headers
 })
 
@@ -302,6 +319,18 @@ td {
 
 .header_bg {
 	background-color: #212121;
+}
+
+#meal_table .v-table__wrapper {
+	scrollbar-gutter: stable;
+}
+
+#meal_table .v-table__wrapper > table {
+	table-layout: fixed;
+}
+
+#meal_table .v-table__wrapper > table > tbody > tr > td {
+	overflow-wrap: anywhere;
 }
 
 /* Headers for the data table, probably excessive selector */

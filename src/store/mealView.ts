@@ -2,6 +2,7 @@
 import type { su, TPersonVal, u } from '@/types'
 import { defineStore } from 'pinia'
 import { ModuleName } from '@/types/const_module'
+import { TABLE_HEIGHT_MIN } from '@/vanillaTS/globalConst'
 
 export const mealViewModule = defineStore(ModuleName.MealView, {
 
@@ -18,7 +19,7 @@ export const mealViewModule = defineStore(ModuleName.MealView, {
 		dialog_visible: false,
 		original: true,
 		showInfo: true,
-		tableHeight: 300,
+		tableHeight: TABLE_HEIGHT_MIN,
 		photo_cache: new Set() as Set<string>,
 	}),
 

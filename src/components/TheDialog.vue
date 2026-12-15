@@ -113,6 +113,7 @@
 <script setup lang='ts'>
 import { mdiCellphoneInformation, mdiCheck, mdiClose, mdiEye, mdiEyeOff, mdiLock } from '@mdi/js'
 import { useDisplay } from 'vuetify'
+import { PASSWORD_MIN_LENGTH } from '@/vanillaTS/globalConst'
 import { zeroPad } from '@/vanillaTS/helpers'
 const { mdAndUp, smAndDown } = useDisplay()
 
@@ -122,12 +123,16 @@ const confirmFunction = computed(() => dialogStore.confirmFunction)
 
 const confirmButton = computed(() => dialogStore.confirmButton ?? 'confirm')
 
+const formValid = computed(() => {
+	if (!passwordRequired.value) return true
+	if (!user.value.password || passwordLength.value < PASSWORD_MIN_LENGTH) return false
+	if (twoFA_always_required.value && (!user.value.token || tokenLength.value < 6)) return false
+	return true
+})
+
 const disabled = computed(() => loading.value
-  || timeout.value
-  || (passwordRequired.value && !user.value.password)
-  || (passwordRequired.value && twoFA_always_required.value && !user.value.token)
-  || (twoFA_always_required.value && passwordRequired.value && tokenLength.value < 6)
-  || (passwordRequired.value && passwordLength.value < 10)
+  || timeout.value > 0
+  || !formValid.value
 	? true
 	: false)
 
@@ -158,7 +163,7 @@ const timeout = computed({
 const timeout_text = computed(() => {
 	if (timeout.value) return `${zeroPad(timeout.value)}`
 	if (passwordRequired.value && (
-		!user.value.password || passwordLength.value < 10)) {
+		!user.value.password || passwordLength.value < PASSWORD_MIN_LENGTH)) {
 		return 'password required'
 	}
 	if (passwordRequired.value && twoFA_always_required.value && (
@@ -171,7 +176,7 @@ const timeout_text = computed(() => {
 
 const timeout_icon = computed(() => {
 	if (timeout.value) return ''
-	if ((passwordRequired.value && !user.value.password) || (passwordRequired.value && passwordLength.value < 10)) {
+	if ((passwordRequired.value && !user.value.password) || (passwordRequired.value && passwordLength.value < PASSWORD_MIN_LENGTH)) {
 		return mdiLock
 	}
 	if ((passwordRequired.value && twoFA_always_required.value && !user.value.token) || (passwordRequired.value && twoFA_always_required.value && tokenLength.value < 6)) {
@@ -195,7 +200,6 @@ const visible = computed({
 
 const isIntersecting = ref(false)
 const loading = ref(false)
-const localDisabled = ref(false)
 const passwordVisible = ref(false)
 const timeoutInterval = ref(0)
 const tokenFields = [
@@ -224,12 +228,11 @@ function cancel (): void {
 function clearTimeouts (): void {
 	clearInterval(timeoutInterval.value)
 	clearTimeout(dialogClearTimeout.value)
-	localDisabled.value = false
 	timeout.value = 0
 }
 
 async function click (): Promise<void> {
-	if ((passwordRequired.value && !user.value.password) || timeout.value > 0 || !confirmFunction.value) return
+	if (!formValid.value || timeout.value > 0 || !confirmFunction.value) return
 	passwordVisible.value = false
 	visible.value = false
 	const data = {
@@ -251,9 +254,10 @@ function focusMethod (model: string): void {
 
 // / When visible, set a timeout for the button, if params are met
 function mountedTimeout (): void {
+	clearInterval(timeoutInterval.value)
 	if (!isIntersecting.value || !timeout.value) return
 	timeoutInterval.value = window.setInterval(() => {
-		timeout.value = timeout.value > 0 ? timeout.value -= 1 : timeout.value
+		if (timeout.value > 0) timeout.value -= 1
 		if (timeout.value < 1) clearInterval(timeoutInterval.value)
 	}, 1000)
 }
@@ -266,9 +270,18 @@ onMounted(() => {
 	mountedTimeout()
 })
 
+onBeforeUnmount(clearTimeouts)
+
 watch(isIntersecting, (i: boolean) => {
 	if (i) mountedTimeout()
 	else cancel()
+})
+
+// Stop a pending reset of a closed dialog, so that it cannot clear a new dialog
+watch(visible, (v: boolean) => {
+	if (!v) return
+	clearTimeout(dialogClearTimeout.value)
+	dialogClearTimeout.value = 0
 })
 </script>
 

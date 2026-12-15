@@ -5,7 +5,7 @@
 				<p class='text-center mb-2' :class='fontSize'>Please enter a new password</p>
 
 				<v-row class='justify-center' wrap>
-					<v-col cols='12' md='5' sm='8'>
+					<v-col cols='12' md='5'>
 						<v-form method='post' @submit.prevent>
 							<v-text-field
 								v-for='(item, index) in textFields'
@@ -76,9 +76,11 @@ import useVuelidate from '@vuelidate/core'
 import { minLength, required } from '@vuelidate/validators'
 import { useRouter } from 'vue-router'
 import { useDisplay } from 'vuetify'
+import { useLoading } from '@/composables/useLoading'
 import { fetch_incognito } from '@/services/fetch'
 import { snackSuccess } from '@/services/snack'
 import { FrontEndRoutes } from '@/types/const_routes'
+import { PASSWORD_MIN_LENGTH } from '@/vanillaTS/globalConst'
 import { passwordCheck } from '@/vanillaTS/hibp'
 const { mdAndDown, smAndDown } = useDisplay()
 
@@ -89,14 +91,7 @@ onBeforeUnmount(() => {
 const disabled = computed(() => twoFA_active.value && !user.value.token)
 const fontSize = computed(() => mdAndDown.value ? 'text-body-large' : 'text-headline-medium')
 
-const loading = computed({
-	get (): boolean {
-		return loadingModule().loading
-	},
-	set (b: boolean): void {
-		loadingModule().set_loading(b)
-	},
-})
+const loading = useLoading()
 const resetId = computed(() => resetPasswordModule().id)
 const twoFA_active = computed(() => resetPasswordModule().two_fa_active)
 const textFields = computed(() => [
@@ -193,13 +188,13 @@ watch(watcher_password, () => {
 	if (!v$.value.new_password.$invalid && !passwordCompromised.value) errorMessages.value.new_password = ''
 	else if (!v$.value.new_password.$dirty) return
 	else if (v$.value.new_password.required.$invalid) errorMessages.value.new_password = 'password required'
-	else if (v$.value.new_password.minLen.$invalid) errorMessages.value.new_password = '12 characters minimum'
+	else if (v$.value.new_password.minLen.$invalid) errorMessages.value.new_password = `${PASSWORD_MIN_LENGTH} characters minimum`
 })
 
 const rules = {
 	new_password: {
 		required,
-		minLen: minLength(12),
+		minLen: minLength(PASSWORD_MIN_LENGTH),
 	},
 }
 const v$ = useVuelidate(rules, user)

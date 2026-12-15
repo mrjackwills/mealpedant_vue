@@ -7,3 +7,7 @@ html, body {
 .mastodon {
 	display: none;
 }
+
+html {
+	overflow-y: scroll;
+}

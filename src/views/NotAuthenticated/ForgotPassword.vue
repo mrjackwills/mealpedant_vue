@@ -6,7 +6,7 @@
 					reset your password</p>
 
 				<v-row class='justify-center' wrap>
-					<v-col cols='12' md='4' sm='8'>
+					<v-col cols='12' md='4'>
 						<v-form ref='form' @submit.prevent>
 							<v-text-field
 								v-model='user.email'
@@ -27,10 +27,9 @@
 							<v-btn
 								class='elevation-0 mr-4'
 								:color='loading || completed ? "" : "error"'
-								dark
 								:disabled='loading || completed'
-								large
 								rounded
+								size='large'
 								:variant='loading || completed ? "outlined" : "flat"'
 								@click='goback'
 							>
@@ -41,10 +40,9 @@
 							<v-btn
 								class='elevation-0'
 								:color='send_disabled?"":"secondary"'
-								dark
 								:disabled='send_disabled'
-								large
 								rounded
+								size='large'
 								:variant='send_disabled ? "outlined" : "flat"'
 								@click='forgot'
 							>
@@ -65,19 +63,13 @@ import useVuelidate from '@vuelidate/core'
 import { email, required } from '@vuelidate/validators'
 import { useRouter } from 'vue-router'
 import { useDisplay } from 'vuetify'
+import { useLoading } from '@/composables/useLoading'
 import { fetch_incognito } from '@/services/fetch'
 import { snackSuccess } from '@/services/snack'
 
 const { mdAndDown } = useDisplay()
 
-const loading = computed({
-	get (): boolean {
-		return loadingModule().loading
-	},
-	set (b: boolean): void {
-		loadingModule().set_loading(b)
-	},
-})
+const loading = useLoading()
 
 const send_disabled = computed(() => v$.value.$invalid || loading.value || completed.value)
 
@@ -89,7 +81,7 @@ const emailErrors = computed((): Array<string> => {
 	return errors
 })
 
-const fontSize = computed(() => mdAndDown ? 'text-body-large' : 'text-headline-medium')
+const fontSize = computed(() => mdAndDown.value ? 'text-body-large' : 'text-headline-medium')
 
 const completed = ref(false)
 const user = ref({ email: '' })

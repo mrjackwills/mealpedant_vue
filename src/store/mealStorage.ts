@@ -48,7 +48,12 @@ class MealStorage {
 	 */
 	meals_set (input: c_MealInfo): void {
 		const input_json = JSON.stringify(input)
-		window.localStorage.setItem(this.#meal_name, input_json)
+		try {
+			window.localStorage.setItem(this.#meal_name, input_json)
+		} catch {
+			// A full or blocked localStorage must not stop the meals view
+			this.delete()
+		}
 	}
 
 	// Check hash and get meals, save to storage, else return and insert into pinia
@@ -61,20 +66,18 @@ class MealStorage {
 			const hash = this.hash_get()
 			if (hash && hash === latest_hash) {
 				const cached = this.meals_get()
-				if (cached) {
-					this.#use_meals(cached)
+				// A broken cache must not stop the fresh fetch below
+				if (cached && this.#use_meals(cached)) {
 					return
 				}
 			}
 
 			const fetched = authenticated ? await fetch_authenticatedFood.all_get() : await fetch_incognito.meals_get()
-			if (fetched) {
-				this.#use_meals(fetched)
-				// Only persist the hash once its matching meals are stored,
-				// else stale meals get served as fresh on the next load
-				if (latest_hash) {
-					this.hash_set(latest_hash)
-				}
+			const applied = fetched ? this.#use_meals(fetched) : false
+			// Only persist the hash once its matching meals are applied,
+			// else stale meals get served as fresh on the next load
+			if (applied && latest_hash) {
+				this.hash_set(latest_hash)
 			}
 		} catch {
 			const cached = this.meals_get()
@@ -86,10 +89,13 @@ class MealStorage {
 		}
 	}
 
-	// Write meals to localStorage and pinia
-	#use_meals (meals: c_MealInfo): void {
+	// Write meals to pinia and localStorage, and report whether the data was applied
+	#use_meals (meals: c_MealInfo): boolean {
+		if (!mealModule().set(meals)) {
+			return false
+		}
 		this.meals_set(meals)
-		mealModule().set(meals)
+		return true
 	}
 }
 

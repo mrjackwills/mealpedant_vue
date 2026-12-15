@@ -5,7 +5,7 @@
 		height='100%'
 		hide-default-footer
 		hover
-		item-key='name'
+		item-value='variant'
 		:items='tableData'
 		no-data-text=''
 	>
@@ -30,45 +30,47 @@
 
 						<v-col class='ma-0 pa-0 font-italic mono-num' cols='6'>
 							<span v-tooltip:top='has_filter ? "% filtered meals" : "% all meals"'>
-								{{ (100 / (total_meals_visible) * (item.q.Dave + item.q.Jack)).toFixed(2) }}%
+								{{ percentages(item.q.Dave + item.q.Jack, total_meals_visible) }}%
 							</span>
 						</v-col>
 					</v-row>
 				</v-col>
 
-				<v-col v-if='authenticated? show_dave&&show_jack : true' class='ma-0 pa-0' :cols='authenticated? "6":"8"'>
+				<v-col class='ma-0 pa-0' :cols='authenticated? "6":"8"'>
 					<v-row class='ma-0 pa-0 justify-center'>
 						<v-col v-if='authenticated' class='ma-0 pa-0 text-primary' cols='12'>
 							<v-row class='ma-0 pa-0 justify-space-around'>
-								<v-col class='ma-0 pa-0 font-weight-bold text-right mono-num'>
+								<v-col class='ma-0 pa-0 font-weight-bold text-right mono-num' :class='{ np: !show_dave }'>
 									{{ item.q.Dave }}
 								</v-col>
 
 								<v-col
 									v-tooltip:top='"% split"'
 									class='ma-0 pa-0 font-italic mono-num'
+									:class='{ np: !show_dave }'
 								>
-									{{ (item.q.Dave !== 0) ? ((100 / (item.q.Dave + item.q.Jack) * item.q.Dave).toFixed(2)) : '0.00' }}%
+									{{ percentages(item.q.Dave, item.q.Dave + item.q.Jack) }}%
 								</v-col>
 							</v-row>
 						</v-col>
 
 						<v-col class='ma-0 pa-0 text-secondary' cols='12'>
 							<v-row class='ma-0 pa-0 justify-space-around'>
-								<v-col class='ma-0 pa-0 font-weight-bold text-right mono-num'>
+								<v-col class='ma-0 pa-0 font-weight-bold text-right mono-num' :class='{ np: !show_jack }'>
 									{{ item.q.Jack }}
 								</v-col>
 
 								<v-col
 									v-tooltip:top='authenticated ? "% split" : "% all meals"'
 									class='ma-0 pa-0 font-italic mono-num'
+									:class='{ np: !show_jack }'
 								>
 									<span v-if='authenticated'>
-										{{ (item.q.Jack !== 0) ? ((100 / (item.q.Dave + item.q.Jack) * item.q.Jack).toFixed(2)) : '0.00' }}%
+										{{ percentages(item.q.Jack, item.q.Dave + item.q.Jack) }}%
 									</span>
 
 									<span v-else>
-										{{ (100 / (total_meals) * item.q.Jack).toFixed(2) }}%
+										{{ percentages(item.q.Jack, total_meals) }}%
 									</span>
 								</v-col>
 							</v-row>
@@ -85,20 +87,20 @@
 
 <script setup lang='ts'>
 import { useDisplay } from 'vuetify'
-import { type TCategoryTotals, TPerson } from '@/types'
-import { formatCategoryName } from '@/vanillaTS/helpers'
+import { type TCategoryTotals, TMealVariant, TPerson } from '@/types'
+import { formatCategoryName, percentages } from '@/vanillaTS/helpers'
 
-const { smAndDown, platform } = useDisplay()
+const { smAndDown } = useDisplay()
 const mealStore = mealModule()
 const authenticated = computed(() => userModule().authenticated)
 const total_meals = computed(() => mealStore.get_total_meals())
 const total_meals_visible = computed(() => mealStore.get_total_meals_visible())
-const density = computed(() => platform.value.firefox ? 'comfortable' : 'compact')
+defineProps<{ density: 'comfortable' | 'compact' }>()
 
 const has_filter = computed(() => mealStore.is_filtered)
 
 const justify = computed(() => {
-	const suffix = authenticated.value && show_jack.value && show_dave.value ? 'start' : 'end'
+	const suffix = authenticated.value ? 'start' : 'end'
 	return `justify-${suffix}`
 })
 
@@ -122,21 +124,21 @@ const headers = [
 function default_totals (): TCategoryTotals {
 	return [
 		{
-			variant: 'restaurant',
+			variant: TMealVariant.RESTAURANT,
 			q: {
 				Dave: 0,
 				Jack: 0,
 			},
 		},
 		{
-			variant: 'takeaway',
+			variant: TMealVariant.TAKEAWAY,
 			q: {
 				Dave: 0,
 				Jack: 0,
 			},
 		},
 		{
-			variant: 'vegetarian',
+			variant: TMealVariant.VEGETARIAN,
 			q: {
 				Dave: 0,
 				Jack: 0,
@@ -151,7 +153,7 @@ const tableData = computed((): TCategoryTotals => {
 	const totals = default_totals()
 	for (const item of mealStore.get_meals.date_meals) {
 		for (const person of [TPerson.DAVE, TPerson.JACK]) {
-			for (const v of ['restaurant' as const, 'takeaway' as const, 'vegetarian' as const]) {
+			for (const v of [TMealVariant.RESTAURANT, TMealVariant.TAKEAWAY, TMealVariant.VEGETARIAN]) {
 				if (item?.[person]?.[v]) {
 					const totalsIndex = totals.findIndex(i => i.variant.toLowerCase().startsWith(v))
 					const item = totals[totalsIndex]

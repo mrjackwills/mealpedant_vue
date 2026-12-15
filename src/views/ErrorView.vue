@@ -1,5 +1,5 @@
 <template>
-	<v-container class='ma-0 pa-0' density='compact' fluid>
+	<v-container class='ma-0 pa-0' fluid>
 		<v-row class='justify-center'>
 			<v-col class='cl text-display-small text-center text-white' cols='10'>
 				Error - page not found

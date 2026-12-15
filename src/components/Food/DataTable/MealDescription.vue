@@ -1,9 +1,8 @@
 <template>
 	<v-col
 		class='ma-0 pa-0 justify-start'
-		:class='computedFont'
 		cols='12'
-		@mouseover='loadPhoto'
+		@mouseenter='loadPhoto'
 	>
 		<router-link v-if='admin' :class='[categoryColor, { "cl": admin }]' :to='editHref'> {{ formatCategoryName(category) }}</router-link>
 		<span v-else :class='categoryColor'>{{ formatCategoryName(category) }}</span>
@@ -27,7 +26,7 @@
 		>v</span>
 	</v-col>
 
-	<v-col class='ma-0 pa-0' :class='computedFont' cols='12'>
+	<v-col class='ma-0 pa-0' cols='12'>
 		{{ formatDescription(description) }}
 	</v-col>
 
@@ -50,7 +49,7 @@
 					/>
 				</v-col>
 
-				<v-col class='ma-0 pa-0 text-black text-body-small' :class='computedFont' cols='auto'>
+				<v-col class='ma-0 pa-0 text-black text-body-small' cols='auto'>
 					view
 				</v-col>
 			</v-row>
@@ -64,12 +63,11 @@ import { useDisplay } from 'vuetify'
 import { type PersonPhoto, TPerson, type TPersonVal } from '@/types'
 import { FrontEndRoutes } from '@/types/const_routes'
 import { formatCategoryName } from '@/vanillaTS/helpers'
-const { mdAndDown, smAndDown } = useDisplay()
+const { smAndDown } = useDisplay()
 
 const admin = computed(() => userModule().admin)
 const category = computed(() => mealModule().get_category_by_id(props.mealCategoryId))
 const categoryColor = computed(() => props.person === TPerson.DAVE ? 'text-primary ' : 'text-secondary')
-const computedFont = computed(() => mdAndDown ? '' : 'text-body-large')
 const description = computed(() => mealModule().get_description_by_id(props.mealDescriptionId))
 const formatDescription = (description: string): string => `${description.slice(0, 1).toUpperCase()}${description.slice(1)}`
 const mealViewStore = mealViewModule()
@@ -89,6 +87,7 @@ const editHref = computed(() => {
 })
 
 function loadPhoto (): void {
+	mealViewStore.clear_photo()
 	if (props.photo?.converted) mealViewStore.set_dialog_photo_url_converted(props.photo.converted)
 	if (props.photo?.original) mealViewStore.set_dialog_photo_url_original(props.photo.original)
 	mealViewStore.set_photo_date(props.date)

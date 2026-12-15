@@ -5,7 +5,6 @@
 			class='mt-8'
 			cols='12'
 			md='6'
-			sm='8'
 		>
 			<v-row
 				v-for='(value, name) in memory'
@@ -34,8 +33,7 @@
 					<v-row
 						v-for='(item, index) in buttonArray'
 						:key='index'
-						class='justify-center'
-						:class='{ "mt-4": index === 1 }'
+						class='justify-center mt-4'
 						density='compact'
 					>
 						<v-col class='pa-0' cols='12' md='auto'>
@@ -62,6 +60,7 @@
 import type { PV, TAuthObject, TServerStats, u } from '@/types'
 import { mdiRestartAlert } from '@mdi/js'
 import { useDisplay } from 'vuetify'
+import { useLoading } from '@/composables/useLoading'
 import { dialoger } from '@/services/dialog'
 import { fetch_admin } from '@/services/fetch'
 import { snackSuccess } from '@/services/snack'
@@ -72,14 +71,7 @@ onBeforeUnmount(() => {
 	clearTimeouts()
 })
 
-const loading = computed({
-	get (): boolean {
-		return loadingModule().loading
-	},
-	set (b: boolean): void {
-		loadingModule().set_loading(b)
-	},
-})
+const loading = useLoading()
 const memory = computed((): u<TServerStats> => adminModule().memory)
 
 const buttonArray = [

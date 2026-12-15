@@ -1,12 +1,12 @@
 <template>
 	<v-row class='justify-center' wrap>
-		<v-col cols='12' md='6' sm='8'>
+		<v-col cols='12' md='6'>
 			<v-data-table-virtual
 				class='elevation-1 mt-2'
 				density='compact'
 				:headers
 				height='220'
-				item-key='users'
+				item-value='key'
 				:items='userLimits'
 			>
 				<template #item='{ item }'>
@@ -39,13 +39,13 @@ const headers = [
 		title: 'key',
 		align: 'start',
 		sortable: true,
-		value: 'key',
+		key: 'key',
 	},
 	{
 		title: 'points',
 		align: 'center',
 		sortable: true,
-		value: 'points',
+		key: 'points',
 	},
 	{
 		title: 'clear',

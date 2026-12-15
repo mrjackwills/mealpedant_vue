@@ -7,7 +7,7 @@
 
 			<v-col v-if='!setupProcessStarted && !backupProcess' class='pa-0' cols='11'>
 				<v-row class='my-3 justify-center' density='compact'>
-					<v-col cols='12' md='6' sm='8'>
+					<v-col cols='12' md='6'>
 						<v-divider />
 					</v-col>
 				</v-row>
@@ -21,17 +21,11 @@
 </template>
 
 <script setup lang='ts'>
+import { useLoading } from '@/composables/useLoading'
 import { fetch_authenticatedUser } from '@/services/fetch'
 
 const backupProcess = computed(() => twoFAModule().backupProcess)
-const loading = computed({
-	get (): boolean {
-		return loadingModule().loading
-	},
-	set (b: boolean): void {
-		loadingModule().set_loading(b)
-	},
-})
+const loading = useLoading()
 const setupProcessStarted = computed(() => twoFAModule().setupProcessStarted)
 const pageInit = ref(false)
 

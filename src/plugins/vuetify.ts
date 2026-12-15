@@ -25,6 +25,10 @@ export default createVuetify({
 			density: 'compact',
 		},
 	},
+	display: {
+		// One mobile breakpoint for the whole app: below 840px
+		mobileBreakpoint: 'md',
+	},
 	icons: {
 		defaultSet: 'mdi',
 		aliases,

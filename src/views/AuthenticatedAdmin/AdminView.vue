@@ -2,7 +2,7 @@
 	<v-row class='mx-3 justify-center' density='compact' wrap>
 		<v-col class='cl' cols='12'>
 			<v-row class=' justify-center' density='compact' wrap>
-				<v-col cols='12' sm='8'>
+				<v-col cols='12' md='8'>
 					<router-link :to='FrontEndRoutes.ADMIN_PHOTO'>
 						<v-row class='' density='compact'>
 							<v-col class='' cols='12'>
@@ -28,7 +28,7 @@
 
 		<v-col v-for='(item, index) in adminRows' :key='index' cols='12'>
 			<v-row class=' justify-center pa-0 ma-0' density='compact' wrap>
-				<v-col cols='12' sm='8'>
+				<v-col cols='12' md='8'>
 					<v-row class='' density='compact'>
 						<v-col cols='12'>
 							<v-row
@@ -45,7 +45,7 @@
 								<v-spacer />
 
 								<v-col :class='{ "ml-md-12": returnThis(item.show) }' cols='auto'>
-									<v-icon>{{ returnThis(item.icon) }}</v-icon>
+									<v-icon :icon='returnThis(item.icon)' />
 								</v-col>
 							</v-row>
 						</v-col>
@@ -86,7 +86,7 @@
 			</v-col>
 
 			<v-row v-if='index !== adminRows.length - 1' class=' justify-center' density='compact'>
-				<v-col cols='12' sm='8'>
+				<v-col cols='12' md='8'>
 					<v-divider />
 				</v-col>
 			</v-row>
@@ -103,17 +103,11 @@ import AdminError from '@/components/Admin/AdminError.vue'
 import AdminLimit from '@/components/Admin/AdminLimit.vue'
 import AdminMemory from '@/components/Admin/AdminMemory.vue'
 import AdminRegisteredUsers from '@/components/Admin/AdminRegisteredUsers.vue'
+import { useLoading } from '@/composables/useLoading'
 import { fetch_admin } from '@/services/fetch'
 import { FrontEndRoutes } from '@/types/const_routes'
 
-const loading = computed({
-	get (): boolean {
-		return loadingModule().loading
-	},
-	set (b: boolean): void {
-		loadingModule().set_loading(b)
-	},
-})
+const loading = useLoading()
 const emailIcon = computed(() => showEmail.value ? mdiChevronUp : mdiChevronDown)
 const errorIcon = computed(() => showError.value ? mdiChevronUp : mdiChevronDown)
 const limitIcon = computed(() => showLimit.value ? mdiChevronUp : mdiChevronDown)
@@ -130,6 +124,8 @@ onMounted(() => {
  * Return the value of a name this.param, used in v-for iterations
  * @param {string} param Valid key from data: () attribute
  */
+function returnThis (param: TAdminShow): boolean
+function returnThis (param: 'emailIcon' | 'errorIcon' | 'limitIcon' | 'memoryIcon' | 'backupIcon' | 'registeredUsersIcon'): string
 function returnThis (param: TAdminShow | 'emailIcon' | 'errorIcon' | 'limitIcon' | 'memoryIcon' | 'backupIcon' | 'registeredUsersIcon'): boolean | string | null {
 	switch (param) {
 		case 'showBackup': {

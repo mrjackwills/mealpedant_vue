@@ -125,6 +125,11 @@ watch(is_filtered, (i: boolean) => {
 	if (i) show_filters.value = true
 })
 
+const no_meals = computed(() => mealStore.get_meals.date_meals.length === 0)
+watch(no_meals, (i: boolean) => {
+	if (i) mealViewStore.set_button_analysis(false)
+})
+
 const init = ref(false)
 
 onBeforeMount(async () => {

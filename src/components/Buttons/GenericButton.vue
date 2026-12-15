@@ -4,10 +4,10 @@
 			class='pa-0 my-0'
 			cols='12'
 			lg='3'
-			sm='6'
+			md='6'
 			xl='2'
 		>
-			<v-btn block variant='text' @click='buttonSection = !buttonSection'>
+			<v-btn block :disabled='isDisabled' variant='text' @click='buttonSection = !buttonSection'>
 				<v-row class='ma-0 pa-0 justify-space-between'>
 
 					<v-col class='text-left ma-0 pa-0' cols='5' md='auto'>
@@ -21,7 +21,7 @@
 					</v-col>
 
 					<v-col class='ma-0 pa-0 text-right' cols='3' md='auto'>
-						<v-icon class='mr-1' size='medium'>{{ showHideIcon }}</v-icon>
+						<v-icon class='mr-1' :icon='showHideIcon' size='medium' />
 					</v-col>
 
 				</v-row>
@@ -36,6 +36,8 @@ import { useDisplay } from 'vuetify'
 const { lgAndUp } = useDisplay()
 
 const showHideIcon = computed(() => buttonSection.value ? mdiChevronUp : mdiChevronDown)
+
+const isDisabled = computed((): boolean => props.buttonName === 'analysis' && mealModule().get_meals.date_meals.length === 0)
 
 const buttonIcon = computed((): string => {
 	switch (props.buttonName) {

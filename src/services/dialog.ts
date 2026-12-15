@@ -8,8 +8,6 @@ export function dialoger (data: TDialogData): void {
 	dialog_store.set_passwordRequired(data.passwordRequired)
 	dialog_store.set_confirmFunction(data.confirmFunction)
 	dialog_store.set_title(data.title)
-	if (data.timeout) {
-		dialog_store.set_timeout(data.timeout)
-	}
+	dialog_store.set_timeout(data.timeout ?? 0)
 	dialog_store.set_visible(data.visible ?? true)
 }

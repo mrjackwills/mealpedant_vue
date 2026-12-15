@@ -16,7 +16,7 @@
 			<v-col v-if='showSave' class='ma-0 pa-0 heartbeat' cols='auto'>
 				<v-btn
 					class='ma-0 pa-0'
-					fab
+					icon
 					size='small'
 					variant='text'
 					@click='save'

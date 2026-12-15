@@ -94,7 +94,7 @@ const imageCache = computed(() => {
 })
 
 const authenticated = computed(() => userModule().authenticated)
-const imgSource = computed(() => env.gen_photo_url(photoUrlConverted.value))
+const imgSource = computed(() => photoUrlConverted.value ? env.gen_photo_url(photoUrlConverted.value) : '')
 const maxWidth = computed(() => mdAndUp.value ? '60vw' : '100vw')
 const photoDate = computed(() => mealViewStore.dialog_photo_date)
 const photoPerson = computed(() => mealViewStore.dialog_photo_person)
@@ -109,7 +109,7 @@ function closeDialog (): void {
 
 // Download the original photo, by adding it to the page as a link and clicking said link
 async function downloadOriginalFromStatic (): Promise<void> {
-	if (!photoUrlOriginal.value || !authenticated) return
+	if (!photoUrlOriginal.value || !authenticated.value) return
 	const image = await fetch_downloadPhoto.photo_get(`photo/${photoUrlOriginal.value}`)
 	if (image) {
 		const url = window.URL.createObjectURL(new Blob([image]))
@@ -119,6 +119,7 @@ async function downloadOriginalFromStatic (): Promise<void> {
 		document.body.append(link)
 		link.click()
 		link.remove()
+		window.URL.revokeObjectURL(url)
 	}
 }
 
@@ -129,9 +130,25 @@ function onIntersect (is_i: boolean): void {
 	isIntersecting.value = is_i
 }
 
+// The delayed photo reset must not erase a photo from a later dialog open
+let clear_photo_timeout: number | undefined
+
+function cancel_clear_photo (): void {
+	if (clear_photo_timeout !== undefined) {
+		window.clearTimeout(clear_photo_timeout)
+		clear_photo_timeout = undefined
+	}
+}
+
+watch(dialog, (visible: boolean) => {
+	if (visible) cancel_clear_photo()
+})
+
+onUnmounted(cancel_clear_photo)
+
 watch(isIntersecting, (i: boolean) => {
 	if (!i) {
-		window.setTimeout(() => mealViewStore.clear_photo(), 100)
+		clear_photo_timeout = window.setTimeout(() => mealViewStore.clear_photo(), 100)
 		dialog.value = false
 	}
 })

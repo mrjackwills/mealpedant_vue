@@ -6,27 +6,11 @@ export const bytes_to_mb = (x: number): string => (x / (1024 * 1024)).toFixed(2)
 // Work out percentages, fixes NaN errors
 export const percentages = (part: number, whole: number): string => whole === 0 ? '0.00' : (100 / whole * part).toFixed(2)
 
-type Months = Record<string, string>
-const months: Months = {
-	Jan: `01`,
-	Feb: `02`,
-	Mar: `03`,
-	Apr: `04`,
-	May: `05`,
-	Jun: `06`,
-	Jul: `07`,
-	Aug: `08`,
-	Sep: `09`,
-	Oct: `10`,
-	Nov: `11`,
-	Dec: '12',
-} as const
-
 /*
- * Convert a date string to format yyyy-mm-dd
+ * Convert a Date to format yyyy-mm-dd
  * e,g, Sat May 09 2015 01:00:00 GMT+0100 (British Summer Time) -> 2015-05-09
  */
-export const convert_date = (x: string): string => `${x.slice(11, 15)}-${months[x.slice(4, 7)]}-${x.slice(8, 10)}`
+export const convert_date = (x: Date): string => `${x.getFullYear()}-${zeroPad(x.getMonth() + 1)}-${zeroPad(x.getDate())}`
 
 // Uppercase the first letter of every word in a string
 export function formatCategoryName (categoryName: string): string {

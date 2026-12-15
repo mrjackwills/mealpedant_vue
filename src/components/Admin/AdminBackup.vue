@@ -1,19 +1,19 @@
 <template>
 	<v-row class='ma-0 pa-0 justify-center' density='compact'>
-		<v-col class='ma-0 pa-0' cols='12' sm='8'>
+		<v-col class='ma-0 pa-0' cols='12' md='8'>
 			<v-data-table-virtual
 				class='elevation-1 mt-4'
 				density='compact'
 				:headers
 				height='220'
 				:items='backup'
-				:mobile='smAndDown'
+				:mobile='false'
 				no-data-text='no backups found'
 			>
 				<template #item='{item}'>
 					<tr>
 						<td class='text-left cl' @click='downloadFile(item.file_name)'>
-							<ButtonIcon :icon='mdiDownload' margin='mr-1' :size='mdAndDown?"x-small":""' />
+							<ButtonIcon :icon='mdiDownload' margin='mr-1' :size='smAndDown?"x-small":""' />
 							<span :class='smAndDown?"smalltext":"text-body-small"'>{{ item.file_name }}</span>
 						</td>
 
@@ -70,36 +70,30 @@ import {
 	mdiFileStar,
 } from '@mdi/js'
 import { useDisplay } from 'vuetify'
+import { useLoading } from '@/composables/useLoading'
 import { fetch_admin } from '@/services/fetch'
 import { snackSuccess } from '@/services/snack'
 import { env } from '@/vanillaTS/env'
 import { bytes_to_mb } from '@/vanillaTS/helpers'
-const { mdAndDown, smAndDown } = useDisplay()
+const { smAndDown } = useDisplay()
 
 const backup = computed((): TBackup => adminModule().backup)
 
-const loading = computed({
-	get (): boolean {
-		return loadingModule().loading
-	},
-	set (b: boolean): void {
-		loadingModule().set_loading(b)
-	},
-})
+const loading = useLoading()
 
 const headers = [
 	{
 		title: 'name',
 		align: 'start',
 		sortable: true,
-		value: 'file_name',
+		key: 'file_name',
 		width: '70%',
 	},
 	{
 		title: 'size',
 		align: 'end',
 		sortable: true,
-		value: 'file_size',
+		key: 'file_size',
 		width: '15%',
 	},
 	{
@@ -151,8 +145,10 @@ async function deleteFile (fileName: string): PV {
  *  @param {string} filename valid filename of format /^mealpedant_\d{4}-\d{2}-\d{2}_\d{2}\.\d{2}\.\d{2}_(PHOTOS_)?SQL_REDIS_LOGS_[0-9a-fA-F]{8}\.tar\.gpg$/
  */
 async function downloadFile (filename: string): PV {
+	loading.value = true
 	const downloadLink = document.createElement('a')
 	downloadLink.setAttribute('href', `${env.domain_api}/admin/backup/${filename}`)
+	downloadLink.setAttribute('download', filename)
 	downloadLink.style.display = 'none'
 	document.body.append(downloadLink)
 	downloadLink.click()

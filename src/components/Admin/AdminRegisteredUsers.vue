@@ -38,11 +38,11 @@
 
 				<template #[`item.login_attempt_number`]='{ item: item_log }'>
 					<v-row class='ma-0 pa-0 justify-center' density='compact'>
-						<v-col class='ma-0 pa-0' cols='auto' density='compact'>
+						<v-col class='ma-0 pa-0' cols='auto'>
 							<v-btn
 								v-if='item_log.login_attempt_number && item_log.login_attempt_number > 0'
 								class='fab-fix'
-								fab
+								icon
 								size='small'
 								variant='text'
 								@click='resetAttempt(item_log.email)'
@@ -82,12 +82,12 @@
 						:password-creation-ip='item_password.password_reset_creation_ip'
 						:password-reset-date='item_password.password_reset_date'
 						:password-reset-id='item_password.password_reset_id'
-						:reset_string='item_password.reset_string'
+						:reset-string='item_password.reset_string'
 					/>
 				</template>
 
 				<template #[`item.sessions`]='{ item: item_sessions, internalItem, toggleExpand }'>
-					<v-btn fab size='small' variant='text' @click='showRow(item_sessions.email, toggleExpand, internalItem)'>
+					<v-btn icon size='small' variant='text' @click='showRow(item_sessions.email, toggleExpand, internalItem)'>
 						<v-icon :icon='activeSessionsIcon(item_sessions.email)' />
 					</v-btn>
 				</template>
@@ -186,6 +186,7 @@ import type { PV, TAdminSession, TAllUserInfo } from '@/types'
 import type { VDataTableRow } from 'vuetify/components/VDataTable'
 import { mdiChevronDown, mdiChevronUp, mdiClose } from '@mdi/js'
 import { useDisplay } from 'vuetify'
+import { useLoading } from '@/composables/useLoading'
 import { fetch_admin } from '@/services/fetch'
 import { snackError } from '@/services/snack'
 
@@ -236,63 +237,56 @@ onBeforeUnmount(() => {
 	drawerModule().set_disabled(false)
 })
 
-const loading = computed({
-	get (): boolean {
-		return loadingModule().loading
-	},
-	set (b: boolean): void {
-		loadingModule().set_loading(b)
-	},
-})
+const loading = useLoading()
 const registeredUsers = computed((): TAllUserInfo => adminModule().registeredUsers)
 
-const expanded = ref([])
+// const expanded = ref([])
 const registeredUsersHeaders = [
 	{
 		title: 'Active',
-		value: 'active',
+		key: 'active',
 		align: 'start',
 		sortable: true,
 	},
 	{
 		title: 'Email',
-		value: 'email',
+		key: 'email',
 		align: 'start',
 		sortable: true,
 	},
 	{
 		title: 'Admin',
-		value: 'admin',
+		key: 'admin',
 		align: 'start',
 		sortable: true,
 	},
 	{
 		title: '2FA',
-		value: 'tfa',
+		key: 'tfa',
 		align: 'start',
 		sortable: false,
 	},
 	{
 		title: 'Attempts',
-		value: 'login_attempt_number',
+		key: 'login_attempt_number',
 		align: 'start',
 		sortable: false,
 	},
 	{
 		title: 'Last Attempt',
-		value: 'last',
+		key: 'last',
 		align: 'start',
 		sortable: false,
 	},
 	{
 		title: 'Sessions',
-		value: 'sessions',
+		key: 'sessions',
 		align: 'start',
 		sortable: false,
 	},
 	{
 		title: 'Password Reset',
-		value: 'passwordReset',
+		key: 'passwordReset',
 		align: 'start',
 		sortable: false,
 	},
@@ -315,10 +309,11 @@ async function resetAttempt (email: string): PV {
 
 async function removeSession (ulid: string, email: string): PV {
 	await fetch_admin.session_delete(ulid)
+	loading.value = true
 	const session = await fetch_admin.session_get(email)
 	if (session) {
 		sessionData.value = session
-		if (sessionData.value.length === 0) expanded.value = []
+		// if (sessionData.value.length === 0) expanded.value = []
 	}
 	loading.value = false
 }

@@ -22,7 +22,7 @@
 					:width='3'
 				/>
 
-				<v-icon v-if='icon && !loading' class='' :icon medium />
+				<v-icon v-if='icon && !loading' class='' :icon size='medium' />
 			</v-col>
 
 			<v-col class='pa-0 ma-0 text-center' :class='messageSize' cols='10'>

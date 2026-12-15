@@ -1,7 +1,7 @@
 <template>
 	<v-container class='' fluid>
 		<v-row class='justify-center'>
-			<v-col cols='12' md='4' sm='8'>
+			<v-col cols='12' md='4'>
 				<v-form v-if='!twoFARequired' method='post' @submit.prevent>
 					<v-text-field
 						v-for='(item, index) in textFields'
@@ -29,7 +29,7 @@
 								v-model='user.token'
 								:autofocus='mdAndUp'
 								:disabled='loading'
-								:hint='"Your 2FA code is required to sign in"'
+								:hint='otpHint'
 								inputmode='numeric'
 								label='2FA code'
 								pattern='[0-9]*'
@@ -75,8 +75,8 @@
 						<v-btn
 							:color='signin_disabled ? "" : "secondary"'
 							:disabled='signin_disabled'
-							large
 							rounded
+							size='large'
 							:variant='signin_disabled ? "outlined" : "flat"'
 							@click='signin'
 						>
@@ -107,19 +107,13 @@ import useVuelidate from '@vuelidate/core'
 import { email, required } from '@vuelidate/validators'
 import { useRouter } from 'vue-router'
 import { useDisplay } from 'vuetify'
+import { useLoading } from '@/composables/useLoading'
 import { fetch_authenticatedUser, fetch_incognito } from '@/services/fetch'
 import { HttpCode } from '@/types/const_http'
 import { FrontEndRoutes } from '@/types/const_routes'
 const { mdAndUp } = useDisplay()
 
-const loading = computed({
-	get (): boolean {
-		return loadingModule().loading
-	},
-	set (b: boolean): void {
-		loadingModule().set_loading(b)
-	},
-})
+const loading = useLoading()
 const pwa = computed(() => browserModule().pwa)
 const signin_disabled = computed(() => loading.value || v$.value.$invalid || (twoFARequired.value && !user.value.token))
 
@@ -132,6 +126,9 @@ function appendClick (): void {
 }
 
 const otpBackupEnabled = ref(false)
+const otpHint = computed(() => otpBackupEnabled.value
+	? 'Your 2FA code or a backup code is required to sign in'
+	: 'Your 2FA code is required to sign in')
 const textFields = computed(() => {
 	return [
 		{
@@ -195,7 +192,7 @@ async function signin (): PV {
 	localLoading.value = true
 	loading.value = true
 	const authObject = {
-		email: user.value.email.toLowerCase(),
+		email: user.value.email.trim().toLowerCase(),
 		password: user.value.password,
 		token: user.value.token ? user.value.token.replace(/\s/g, '') : undefined,
 		remember: user.value.remember,
@@ -218,7 +215,7 @@ async function signin (): PV {
 		router.push(FrontEndRoutes.MEALS)
 	} else if (loginRequest?.status === HttpCode.ACCEPTED) {
 		twoFARequired.value = true
-		otpBackupEnabled.value = loginRequest.response.twoFABackup
+		otpBackupEnabled.value = loginRequest.response.two_fa_backup
 		snackbarModule().$reset()
 	} else {
 		cancel()

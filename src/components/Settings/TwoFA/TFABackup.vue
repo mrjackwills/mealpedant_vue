@@ -122,6 +122,7 @@ import type { PV, TAuthObject } from '@/types'
 import { mdiClose, mdiContentCopy, mdiDownload, mdiShieldKey, mdiShieldRefresh } from '@mdi/js'
 import { useClipboard } from '@vueuse/core'
 import { useDisplay } from 'vuetify'
+import { useLoading } from '@/composables/useLoading'
 import { dialoger } from '@/services/dialog'
 import { fetch_authenticatedUser } from '@/services/fetch'
 const { smAndDown } = useDisplay()
@@ -133,19 +134,14 @@ onBeforeUnmount(() => {
 const backup = computed(() => twoFAModule().backup_count > 0)
 const backupButtonIcon = computed(() => backup.value ? mdiShieldRefresh : mdiShieldKey)
 const backupButtonText = computed(() => backup.value ? 'refresh backup tokens' : 'generate backup tokens')
-const loading = computed({
-	get (): boolean {
-		return loadingModule().loading
-	},
-	set (b: boolean): void {
-		loadingModule().set_loading(b)
-	},
-})
+const loading = useLoading()
 
 const backupArray = ref([] as Array<string>)
 const localLoading = ref(false)
 const showTooltip = ref(false)
 const tooltipTimeout = ref(0)
+
+const { copy, isSupported } = useClipboard()
 
 function backupCodes (): string {
 	if (!backupArray.value) return ''
@@ -161,8 +157,9 @@ function close (): void {
 }
 
 // Copy the 2fa codes, create multi-line string with description as first line
-function copyCodes (): void {
-	useClipboard().copy(backupCodes())
+async function copyCodes (): Promise<void> {
+	if (!isSupported.value) return
+	await copy(backupCodes())
 	showTooltip.value = true
 	tooltipTimeout.value = window.setTimeout(() => {
 		showTooltip.value = false

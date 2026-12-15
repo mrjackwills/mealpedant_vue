@@ -7,7 +7,7 @@
 		</v-row>
 
 		<v-row class='my-0 justify-center'>
-			<v-col cols='12' md='6' sm='8'>
+			<v-col cols='12' md='6'>
 				<v-form method='post' @submit.prevent>
 					<v-text-field v-show='false' autocomplete='email' label='email' type='email' />
 
@@ -66,7 +66,6 @@
 						<v-btn
 							class='elevation-0 mr-4'
 							color='error'
-							dark
 							:disabled='!user.current_password && !user.new_password || loading'
 							rounded
 							:size='buttonSize'
@@ -118,8 +117,10 @@ import { mdiCached, mdiCellphoneInformation, mdiClose, mdiEye, mdiEyeOff, mdiLoc
 import useVuelidate from '@vuelidate/core'
 import { minLength, required } from '@vuelidate/validators'
 import { useDisplay } from 'vuetify'
+import { useLoading } from '@/composables/useLoading'
 import { fetch_authenticatedUser } from '@/services/fetch'
 import { snackSuccess } from '@/services/snack'
+import { PASSWORD_MIN_LENGTH } from '@/vanillaTS/globalConst'
 import { passwordCheck } from '@/vanillaTS/hibp'
 const { lgAndUp, mdAndUp, mdAndDown, smAndDown } = useDisplay()
 
@@ -139,18 +140,11 @@ const disabled = computed(() => v$.value.$invalid
 	: false)
 const headingSize = computed(() => mdAndDown.value ? 'text-headline-medium' : 'text-headline-large')
 
-const loading = computed({
-	get (): boolean {
-		return loadingModule().loading
-	},
-	set (b: boolean): void {
-		loadingModule().set_loading(b)
-	},
-})
+const loading = useLoading()
 const textFields = computed((): Array<TChangePassword> => {
 	return [
 		{
-			autocomplete: 'new-password',
+			autocomplete: 'current-password',
 			icon: mdiLockOpenOutline,
 			label: 'current password',
 			model: 'current_password' as const,
@@ -270,11 +264,11 @@ async function submit (): PV {
 const rules = {
 	current_password: {
 		required,
-		minLen: minLength(12),
+		minLen: minLength(PASSWORD_MIN_LENGTH),
 	},
 	new_password: {
 		required,
-		minLen: minLength(12),
+		minLen: minLength(PASSWORD_MIN_LENGTH),
 	},
 }
 
