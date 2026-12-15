@@ -55,7 +55,6 @@
 				</v-col>
 
 				<v-col
-					v-if='authenticated ? show_dave && show_jack : true'
 					class='ma-0 pa-0'
 					:cols='authenticated ? "6" : "8"'
 				>
@@ -63,11 +62,11 @@
 					<v-row class='ma-0 pa-0 justify-center'>
 						<v-col v-if='authenticated' class='ma-0 pa-0 text-primary' cols='12'>
 							<v-row class='ma-0 pa-0 justify-space-around'>
-								<v-col class='ma-0 pa-0 font-weight-bold text-right mono-num'>
+								<v-col class='ma-0 pa-0 font-weight-bold text-right mono-num' :class='{ np: !show_dave }'>
 									{{ item.d }}
 								</v-col>
 
-								<v-col v-tooltip:top='"% split"' class='ma-0 pa-0 font-italic mono-num'>
+								<v-col v-tooltip:top='"% split"' class='ma-0 pa-0 font-italic mono-num' :class='{ np: !show_dave }'>
 									<span>{{ percentages(item.d, item.t) }}% </span>
 								</v-col>
 							</v-row>
@@ -75,13 +74,14 @@
 
 						<v-col class='ma-0 pa-0 text-secondary' cols='12'>
 							<v-row class='ma-0 pa-0 justify-space-around'>
-								<v-col class='ma-0 pa-0 font-weight-bold text-right mono-num'>
+								<v-col class='ma-0 pa-0 font-weight-bold text-right mono-num' :class='{ np: !show_jack }'>
 									{{ item.j }}
 								</v-col>
 
 								<v-col
 									v-tooltip:top='authenticated ? "% split" : "% all meals"'
 									class='ma-0 pa-0 font-italic mono-num'
+									:class='{ np: !show_jack }'
 								>
 									<span v-if='authenticated'>
 										{{ percentages(item.j, item.t) }}% </span>
@@ -172,7 +172,7 @@ const first_id = computed(() => tableData.value[0]?.category_id)
 const last_id = computed(() => tableData.value.at(-1)?.category_id)
 
 const justify = computed(() => {
-	const suffix = authenticated.value && show_jack.value && show_dave.value ? 'start' : 'end'
+	const suffix = authenticated.value ? 'start' : 'end'
 	return `justify-${suffix}`
 })
 
@@ -272,5 +272,9 @@ const headers = [
 <style>
 th{
 	height: 50%!important;
+}
+
+.np {
+	text-decoration: line-through;
 }
 </style>

@@ -36,17 +36,18 @@
 					</v-row>
 				</v-col>
 
-				<v-col v-if='authenticated? show_dave&&show_jack : true' class='ma-0 pa-0' :cols='authenticated? "6":"8"'>
+				<v-col class='ma-0 pa-0' :cols='authenticated? "6":"8"'>
 					<v-row class='ma-0 pa-0 justify-center'>
 						<v-col v-if='authenticated' class='ma-0 pa-0 text-primary' cols='12'>
 							<v-row class='ma-0 pa-0 justify-space-around'>
-								<v-col class='ma-0 pa-0 font-weight-bold text-right mono-num'>
+								<v-col class='ma-0 pa-0 font-weight-bold text-right mono-num' :class='{ np: !show_dave }'>
 									{{ item.q.Dave }}
 								</v-col>
 
 								<v-col
 									v-tooltip:top='"% split"'
 									class='ma-0 pa-0 font-italic mono-num'
+									:class='{ np: !show_dave }'
 								>
 									{{ percentages(item.q.Dave, item.q.Dave + item.q.Jack) }}%
 								</v-col>
@@ -55,13 +56,14 @@
 
 						<v-col class='ma-0 pa-0 text-secondary' cols='12'>
 							<v-row class='ma-0 pa-0 justify-space-around'>
-								<v-col class='ma-0 pa-0 font-weight-bold text-right mono-num'>
+								<v-col class='ma-0 pa-0 font-weight-bold text-right mono-num' :class='{ np: !show_jack }'>
 									{{ item.q.Jack }}
 								</v-col>
 
 								<v-col
 									v-tooltip:top='authenticated ? "% split" : "% all meals"'
 									class='ma-0 pa-0 font-italic mono-num'
+									:class='{ np: !show_jack }'
 								>
 									<span v-if='authenticated'>
 										{{ percentages(item.q.Jack, item.q.Dave + item.q.Jack) }}%
@@ -98,7 +100,7 @@ defineProps<{ density: 'comfortable' | 'compact' }>()
 const has_filter = computed(() => mealStore.is_filtered)
 
 const justify = computed(() => {
-	const suffix = authenticated.value && show_jack.value && show_dave.value ? 'start' : 'end'
+	const suffix = authenticated.value ? 'start' : 'end'
 	return `justify-${suffix}`
 })
 
