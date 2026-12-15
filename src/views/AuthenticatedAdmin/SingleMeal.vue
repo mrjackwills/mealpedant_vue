@@ -292,7 +292,7 @@ const route = useRoute()
 onBeforeUnmount(async () => {
 	adminModule().set_date('')
 	adminModule().set_person(undefined)
-	if (!completed.value && meal.value.photo_converted && meal.value.photo_original) await clear()
+	if (!completed.value) await deleteUploadedPhoto()
 })
 
 const justify = computed(() => {
@@ -361,7 +361,12 @@ onBeforeMount(async () => {
 		if (validated) {
 			original_date.value = validated.date
 			original_person.value = person
-			editMealHasPhoto.value = validated.photo_original ? true : false
+			if (validated.photo_original && validated.photo_converted) {
+				savedPhoto.value = {
+					original: validated.photo_original,
+					converted: validated.photo_converted,
+				}
+			}
 			meal_from_validated(validated)
 			imageUrl.value = validated.photo_converted ? env.gen_photo_url(validated.photo_converted) : ''
 			const browserStore = browserModule()
@@ -429,7 +434,8 @@ function default_meal (): TMealDatePerson {
 const meal = ref(default_meal())
 const completed = ref(false)
 const dataReady = ref(false)
-const editMealHasPhoto = ref(false)
+const savedPhoto = ref<{ original: string, converted: string } | undefined>(undefined)
+const uploadedPhoto = ref<{ original: string, converted: string } | undefined>(undefined)
 const imageToUpload = ref(undefined as File | undefined)
 const imageUrl = ref('')
 const originalPhotoUrl = computed(() => meal.value.photo_original ? env.gen_photo_url(meal.value.photo_original) : '')
@@ -459,17 +465,20 @@ async function cancel (): PV {
 	await router.push(FrontEndRoutes.MEALS)
 }
 
-// When image removed from file input, send a request to delete file from sever
+// Delete an uploaded photo that was never saved to a meal
+async function deleteUploadedPhoto (): PV {
+	const photo = uploadedPhoto.value
+	if (!photo) return
+	uploadedPhoto.value = undefined
+	if (savedPhoto.value && savedPhoto.value.original === photo.original && savedPhoto.value.converted === photo.converted) return
+	await fetch_adminPhoto.photo_delete(photo)
+}
+
+// When image removed from file input, delete unsaved uploads and clear local state
 async function clear (): PV {
 	try {
 		loading.value = true
-		if (!meal.value.photo_original || !meal.value.photo_converted) return
-		if (!editMealHasPhoto.value) {
-			await fetch_adminPhoto.photo_delete({
-				original: meal.value.photo_original,
-				converted: meal.value.photo_converted,
-			})
-		}
+		await deleteUploadedPhoto()
 	} finally {
 		meal.value.photo_converted = ''
 		meal.value.photo_original = ''
@@ -507,6 +516,8 @@ async function deleteMeal_confirm (authObject: TAuthObject): PV {
 			type: 'success',
 			icon: mdiDeleteOutline,
 		})
+		await deleteUploadedPhoto()
+		completed.value = true
 		mealModule().clear_all_filters()
 		await router.push(FrontEndRoutes.MEALS)
 	}
@@ -533,7 +544,12 @@ async function fileInserted (): PV {
 
 		const response = await fetch_adminPhoto.photo_post(data)
 		if (response) {
-			[meal.value.photo_original, meal.value.photo_converted] = [response.original, response.converted]
+			uploadedPhoto.value = {
+				original: response.original,
+				converted: response.converted,
+			}
+			meal.value.photo_original = response.original
+			meal.value.photo_converted = response.converted
 			imageUrl.value = env.gen_photo_url(response.converted)
 		}
 	} finally {
