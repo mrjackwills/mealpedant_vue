@@ -1,6 +1,6 @@
 ### Chores
 + .gitignore updated, [7a30bddc7c952adaa07a6832f6d19b715534a311]
-+ dependencies updated, [5e0009fa021f4f00f11fa467f2ef90665297067f], [fea03648c95d46f3e60c3bac88a9b080d7f1a389]
++ dependencies updated, [5e0009fa021f4f00f11fa467f2ef90665297067f], [fea03648c95d46f3e60c3bac88a9b080d7f1a389], [0d18a84b0d5ad9fa8365f9aef9ebc67a900a4a87]
 + GitHub workflow updated, [2c0876f758df6b3bce1c4cb910dd39dcf697c2d3]
 
 ### Docs
@@ -28,7 +28,7 @@
 + clearphoto before loadphoto, [f2a27dd46f53cb95655400d2925bc920f089d221]
 + clipboard usage, [6958b8b26b5b454ae5e489411f6522e623c13912]
 + CustomSearchSelector pageTitle, [1e196cc19d97cb0c4f144b58071e3d7a54f0e308]
-+ dailog timeout clash, [bf4c63f23fca150eb88837c200c5d4dcd0dd51b9]
++ dialog timeout clash, [bf4c63f23fca150eb88837c200c5d4dcd0dd51b9]
 + date selection logic, [bbf6430b26a4ddf9abf1927980201d7a55719c18]
 + daterow logic, [72b218d3c6ed871b6250240f4de0a50c2ee0f910]
 + DateRow reset, [5bb55d3acd12bd3c690d379fada643d1573b2799]
@@ -63,13 +63,13 @@
 + PhotoDialog image url, [4e373f0f28e4f7a876fef536074f5fabaea92967]
 + photoname remove undefined, [07e40749678d86b657df44a6a5bef40a55d4364c]
 + pwa issues, [f26aebd8783ab99ffbded3856be06f6e93830144]
-+ pwa registraion, [6a2e4ca457e3d6f72a122e172e4362c053636253]
++ pwa registration, [6a2e4ca457e3d6f72a122e172e4362c053636253]
 + resetPassword two_fa_backup type, [94735ceb22f92f65976c2cb98feed5dfc1c233d9]
 + router path error, [4244df4ab7d67ff99d66cf83af5f689c5151b177]
 + scroll table length checks, [52b5b62a09cf360b4e5482cd45b8b3a099638edc]
 + SigninView trim email, [1e3c08952a412099c6a5c80422aa20ede154b05f]
 + signout pinia clear, [026bde882f351e51b6d646bbb3feb184442cd8f4]
-+ SingelMeal genesis date, [6b0d7b97790fc6b666f7f3b57583ecfde2d8acb2]
++ SingleMeal genesis date, [6b0d7b97790fc6b666f7f3b57583ecfde2d8acb2]
 + snackbar icon size, [cfa013531ca47a5d19e474879890ebec0bfbe94a]
 + store meal hash only after the meals are applied, [56145c6b00b1a9143ebe0b3c6e04c7787f362db0]
 + strikeout in analysis tables, [4c4430797b92009b35934a8461ee648c6eebbeb9]
