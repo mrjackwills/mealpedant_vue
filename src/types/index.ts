@@ -75,6 +75,7 @@ export type TCategoryTableDate = {
 export type TMealPatch = {
 	meal: TMealDatePerson
 	original_date: string
+	original_person: TPersonVal
 }
 
 type TBaseMeal = Record<'date' | 'category' | 'description', string> & Record<TMealVariantVal, boolean> & { person: u<TPersonVal> }

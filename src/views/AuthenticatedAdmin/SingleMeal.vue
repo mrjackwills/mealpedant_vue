@@ -270,7 +270,7 @@
 </template>
 
 <script setup lang='ts'>
-import type { PV, TAuthObject, TMealDatePerson, TMealPatch, u } from '@/types'
+import type { PV, TAuthObject, TMealDatePerson, TMealPatch, TPersonVal, u } from '@/types'
 import { mdiAttachment, mdiCalendar, mdiCamera, mdiClose, mdiCloudUpload, mdiDatabaseEdit, mdiDeleteOutline, mdiFormatListBulletedType, mdiMessageText, mdiPlusCircle, mdiRestore } from '@mdi/js'
 import useVuelidate from '@vuelidate/core'
 import { required } from '@vuelidate/validators'
@@ -331,6 +331,7 @@ function gen_update_meal (): TMealPatch {
 
 		},
 		original_date: original_date.value,
+		original_person: original_person.value,
 	}
 	if (meal.value.photo_converted) output.meal.photo_converted = meal.value.photo_converted
 	if (meal.value.photo_original) output.meal.photo_original = meal.value.photo_original
@@ -359,6 +360,7 @@ onBeforeMount(async () => {
 		})
 		if (validated) {
 			original_date.value = validated.date
+			original_person.value = person
 			editMealHasPhoto.value = validated.photo_original ? true : false
 			meal_from_validated(validated)
 			imageUrl.value = validated.photo_converted ? env.gen_photo_url(validated.photo_converted) : ''
@@ -432,6 +434,7 @@ const imageToUpload = ref(undefined as File | undefined)
 const imageUrl = ref('')
 const originalPhotoUrl = computed(() => meal.value.photo_original ? env.gen_photo_url(meal.value.photo_original) : '')
 const original_date = ref('')
+const original_person = ref<TPersonVal>(TPerson.JACK)
 const editMeal = ref(false)
 const showDate = ref(false)
 const mealDate = ref(undefined as u<Date>)
@@ -494,7 +497,7 @@ async function deleteMeal_confirm (authObject: TAuthObject): PV {
 	loading.value = true
 	if (!meal.value || !meal.value.person) return
 	const success = await fetch_adminMeal.meal_delete({
-		person: meal.value.person,
+		person: original_person.value,
 		date: original_date.value,
 		auth: authObject,
 	})
